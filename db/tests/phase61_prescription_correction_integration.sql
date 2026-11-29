@@ -107,15 +107,15 @@ INSERT INTO public.stock_movements (
 
 INSERT INTO public.invoices (
   id, invoice_number, patient_id, visit_id, total_amount, discount_amount,
-  paid_amount, payment_status, status, subtotal, net_amount, branch_id, created_by
+  paid_amount, payment_status, status, subtotal, net_amount, branch_id, created_by, is_primary
 ) VALUES (
   '61900000-0000-0000-0000-000000000003',
   'PHASE61-SENTINEL-INVOICE',
-  '61400000-0000-0000-0000-000000000001',
-  '61500000-0000-0000-0000-000000000001',
-  1.00, 0, 1.00, 'paid', 'open', 1.00, 1.00,
-  '61100000-0000-0000-0000-000000000001',
-  '61300000-0000-0000-0000-000000000001'
+  '61400000-0000-0000-0000-000000000002',
+  '61500000-0000-0000-0000-000000000002',
+  1.00, 0, 0, 'unpaid', 'open', 1.00, 1.00,
+  '61100000-0000-0000-0000-000000000002',
+  '61300000-0000-0000-0000-000000000004', false
 ) ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO public.invoice_items (
