@@ -6,11 +6,11 @@
 
 ## Executive state
 
-- Main at this snapshot: `d4acad9ef99c0ad516c9265624b6e0f6fcaedf9e` (documentation-only PR #302 merge). The last application-code baseline is `50c24eab`, which merged PR #250; `40b1b216` is the CI-only PR #298 merge.
-- Vercel Production: **READY / PROMOTED** from `50c24eab`. Later main commits `40b1b216` (CI-only PR #298) and `d4acad9e` (docs-only PR #302) were skipped by the ignored-build step; Production remains on `50c24eab`.
+- Main at this snapshot: `7c2cfee0dbd55ae1333c5af8cc1598294ecdfe06` (documentation-only PR #303 merge). The last application-code baseline is `50c24eab`, which merged PR #250; `40b1b216` is the CI-only PR #298 merge and `d4acad9e` is the docs-only PR #302 merge.
+- Vercel Production: **READY / PROMOTED** from `50c24eab`. Later main commits `40b1b216` (CI-only PR #298), `d4acad9e` (docs-only PR #302) and `7c2cfee0` (docs-only PR #303) were skipped by the ignored-build step; Production remains on `50c24eab`.
 - GitHub `main` protection: **disabled** (`protected=false`; required status checks are off). Issue #253 remains open and requires owner-level repository settings.
 - Open implementation/review pull requests: **19** (documentation-only PRs excluded). Open issues: **4** (#199, #217, #218, #253).
-- PR #250, PR #298, PR #299 and PR #302 are merged. PR #260 is closed unmerged and superseded by PR #300.
+- PR #250, PR #298, PR #299, PR #302 and PR #303 are merged. PR #260 is closed unmerged and superseded by PR #300.
 - No Supabase mutation, Production migration, deployment promotion, or production-data write was performed during this review campaign.
 
 ## Hosted database state — read-only
@@ -49,7 +49,7 @@ The migration counts are environment-specific and must not be reconciled by repl
 | #301 | Open, non-Draft | `93233d87`; 8/8 workflows passed; local Node parity test 3/3; six QA source hashes match | Independent SQL/source-provenance review |
 | #293 | Open, Draft | `dc7e101a`; 8/8 workflows passed, including Phase 62 PostgreSQL 17 integration and two-session concurrency | Independent SQL/security review and authenticated pharmacist QA acceptance |
 | #294 | Open, Draft; old base | `88417c6d`; configured workflows passed, including PostgreSQL 17 inventory ledger and two-session concurrency tests | Sync with current main, deterministic lock-barrier strengthening, historical stock-ledger baseline and independent review |
-| #296 | Open, Draft; stale base/conflict | `e8e1c961`; recorded 9/9 workflows passed; QA-only operational fixes | Reconcile against current main, resolve mergeability, integrated QA acceptance |
+| #296 | Open, Draft; stale base/conflict | `e8e1c961`; exact-head 8/8 workflows passed; QA-only operational fixes | Reconcile against current main, resolve mergeability, integrated QA acceptance |
 | #297 | Open, Draft | `3f224e25`; DR evidence workflow passed | Full DR policy/rehearsal, Storage/Vault/control-plane recovery and owner acceptance |
 
 Additional open implementation/review PRs: #210 medicine identity and pack attestation; #291 ICD-10 validation; #292 pediatric dose/concentration/route governance; #258 saved prescription/document printing; #280 invoice-payment retry idempotency; #290 PHI-safe readiness/telemetry; #287 Phase 61 indexes; #269 correction no-side-effect tests; #254 Repomix snapshots; #256 CI path routing; #288 optional Antigravity setup; #157 npm major updates; #263 medicine-catalogue review report.

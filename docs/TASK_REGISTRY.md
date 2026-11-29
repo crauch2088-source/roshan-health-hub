@@ -1,6 +1,6 @@
 # Roshan Health Hub — Task Registry
 
-**Last reconciled:** 2026-11-29 against `main` `d4acad9ef99c0ad516c9265624b6e0f6fcaedf9e`, live open PRs/issues, exact-head workflows and read-only Production/QA evidence.
+**Last reconciled:** 2026-11-29 against `main` `7c2cfee0dbd55ae1333c5af8cc1598294ecdfe06`, live open PRs/issues, exact-head workflows and read-only Production/QA evidence.
 
 ## P0 — stop-ship security and release integrity
 
@@ -18,7 +18,7 @@
 | PR #301 — Phase 61 QA source parity | Open/non-Draft at `93233d87`, 8/8 workflows pass; literal-aware normalizer; six QA migration source hashes match | Independent source/provenance review; merge only after review and current ancestry check |
 | PR #293 — Phase 62 pharmacy lifecycle | Open/Draft at `dc7e101a`, 8/8 workflows pass, including PostgreSQL 17 integration and two-session concurrency | Independent SQL/security review; synthetic authenticated pharmacist QA acceptance; verify finance compensation and physical workflow |
 | PR #294 — Phase 63 inventory ledger | Open/Draft at `88417c6d`; configured workflows pass, including PostgreSQL 17 and two-session concurrency; old base `79d81f08` | Sync with main; strengthen deterministic lock-wait evidence; verify historical stock-ledger baseline; independent SQL review |
-| PR #296 — QA operational blockers | Open/Draft at `e8e1c961`; recorded 9/9 workflows passed; base `3bc317b0`, GitHub currently reports mergeable false | Reconcile conflicts/ancestry with current main; integrated QA acceptance for branch RLS, duplicates, expenses, localization and pharmacy flows |
+| PR #296 — QA operational blockers | Open/Draft at `e8e1c961`; exact-head 8/8 workflows passed; base `3bc317b0`, GitHub currently reports mergeable false | Reconcile conflicts/ancestry with current main; integrated QA acceptance for branch RLS, duplicates, expenses, localization and pharmacy flows |
 | PR #210 / #263 — medicine identity and catalogue review | Open; physical pack/base-unit/GTIN/duplicate identity gaps remain | No bulk inference; preserve historical identity; explicit pharmacist pack inspection and catalogue acceptance |
 | PR #292 — pediatric prescribing safety | Open; exact-head workflows previously 8/8 | Unknown DOB/weight fail-closed behavior, persisted dose/concentration calculation, route/formulation review and qualified clinician approval |
 | PR #291 — ICD-10 validation | Open; exact-head workflows previously 8/8 | Versioned source/licensing, local coding rules and clinician-approved mapping; no fuzzy auto-diagnosis |
@@ -49,6 +49,7 @@
 - PR #299 merged documentation cleanup on 2026-11-25; its 2026-11-25 snapshot is historical and is superseded by the 2026-11-29 live snapshot.
 - PR #298 merged on 2026-11-29 after main synchronization and 2/2 exact-head CI; Vercel skipped Production deployment because the merge changed only a CI workflow file.
 - PR #302 merged on 2026-11-29 as d4acad9e; documentation-only state/plan/registry refresh, no runtime or database changes.
+- PR #303 merged on 2026-11-29 as 7c2cfee0; documentation-only post-merge state correction, no runtime or database changes.
 - Do not merge stale report PRs or import outdated SHAs/status claims.
 
 ## Deduplication and completion rules
