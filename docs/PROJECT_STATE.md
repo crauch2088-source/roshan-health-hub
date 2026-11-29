@@ -9,7 +9,7 @@
 - `main`: `50c24eabc840c4171f12617a139b57b1ba3375b0` — signed/verified merge of PR #250, the canonical pharmacist-only atomic dispensing code boundary.
 - Vercel Production: **READY / PROMOTED**, built from the same `main` commit `50c24eab`.
 - GitHub `main` protection: **disabled** (`protected=false`; required status checks are off). Issue #253 remains open and requires owner-level repository settings.
-- Open pull requests: **20**. Open issues: **4** (#199, #217, #218, #253).
+- Open pull requests: **21** (including this documentation PR #302). Open issues: **4** (#199, #217, #218, #253).
 - PR #250 and PR #299 are merged. PR #260 is closed unmerged and superseded by PR #300.
 - No Supabase mutation, Production migration, deployment promotion, or production-data write was performed during this review campaign.
 
