@@ -1,6 +1,6 @@
 # Roshan Health Hub — Task Registry
 
-**Last reconciled:** 2026-11-29 against `main` `40b1b2167fd361a880f8b8d4eb1f54c630147189`, live open PRs/issues, exact-head workflows and read-only Production/QA evidence.
+**Last reconciled:** 2026-11-29 against `main` `d4acad9ef99c0ad516c9265624b6e0f6fcaedf9e`, live open PRs/issues, exact-head workflows and read-only Production/QA evidence.
 
 ## P0 — stop-ship security and release integrity
 
@@ -42,16 +42,13 @@
 - #218 — Production private-helper EXECUTE ACL gap; close only after exact ACL/call-chain evidence and authorized rollout.
 - #253 — main branch protection and required checks; owner-level action.
 
-## Documentation and PR hygiene
-
-- PR #302 is open as a documentation-only snapshot update; it refreshes PROJECT_STATE, MASTER_PLAN and TASK_REGISTRY from live evidence and makes no runtime/database changes.
-
 ## Closed/superseded records
 
 - PR #250 merged to main on 2026-11-25; do not continue listing it as open.
 - PR #260 closed unmerged; PR #300 is the active Phase 55B ACL correction.
 - PR #299 merged documentation cleanup on 2026-11-25; its 2026-11-25 snapshot is historical and is superseded by the 2026-11-29 live snapshot.
 - PR #298 merged on 2026-11-29 after main synchronization and 2/2 exact-head CI; Vercel skipped Production deployment because the merge changed only a CI workflow file.
+- PR #302 merged on 2026-11-29 as d4acad9e; documentation-only state/plan/registry refresh, no runtime or database changes.
 - Do not merge stale report PRs or import outdated SHAs/status claims.
 
 ## Deduplication and completion rules
