@@ -609,10 +609,10 @@ BEGIN
   IF NOT public.is_super_admin() THEN
     IF v_user_branch IS DISTINCT FROM v_parent.visit_branch_id
        OR (
-       v_uid IS DISTINCT FROM v_parent.prescribed_by
-       AND v_uid IS DISTINCT FROM v_parent.doctor_id
-       AND v_uid IS DISTINCT FROM v_parent.visit_doctor_id
-     ) THEN
+         v_uid IS DISTINCT FROM v_parent.prescribed_by
+         AND v_uid IS DISTINCT FROM v_parent.doctor_id
+         AND v_uid IS DISTINCT FROM v_parent.visit_doctor_id
+       ) THEN
       RAISE EXCEPTION 'prescription_correction_responsible_doctor_or_branch_required'
         USING ERRCODE = '42501';
     END IF;
