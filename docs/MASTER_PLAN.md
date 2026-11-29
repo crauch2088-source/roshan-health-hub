@@ -1,106 +1,75 @@
 # Roshan Health Hub — Master Plan
 
-**Status checked:** 2026-11-25. **Release decision: NO-GO for live clinical/financial use.**
+**Current evidence snapshot:** `docs/PROJECT_STATE.md` (2026-11-29; refreshed after PR #298 merge).  
+**Implementation source of truth:** `main` at `40b1b2167fd361a880f8b8d4eb1f54c630147189`.  
+**Historical plans:** `docs/archive/MASTER_PLAN_HISTORY.md` and dated review documents. Older status claims are historical unless reconfirmed in the current snapshot.
 
-This is the single strategic roadmap. GitHub Issues/PRs own individual tasks; PROJECT_STATE.md is the dated evidence snapshot; this file owns sequence and release gates. It replaces the append-only legacy master plan, which is preserved unchanged at `docs/archive/MASTER_PLAN_HISTORY.md`.
+## Mission and release definition
 
-## 1. Product and architecture direction
+Deliver a safe, low-cost, bilingual, multi-branch clinic system for real operation. Engineering completion, technical verification, independent review, clinical approval, operational acceptance and Production release are separate states. Do not convert one into another or report a single percentage that hides owner gates.
 
-Build one reliable, low-cost, phone-first clinic operating system for patient administration, clinical encounters, laboratory, pharmacy, inventory and finance. Retain the existing React/TypeScript/TanStack + Supabase/PostgreSQL + Vercel architecture.
+## Non-waivable operating rules
 
-Use a **modular monolith** with explicit domain boundaries and PostgreSQL transaction/RPC boundaries. Do not split into microservices, introduce event sourcing/CQRS, replace the EMR, or add a new runtime/platform unless a measured requirement proves the benefit. Keep multi-branch isolation at the data and authorization layers; do not expand operational scope until the first branch is accepted.
+1. Preserve patient safety, branch isolation, least privilege, auditability, financial integrity and recoverability.
+2. No real patient data in QA fixtures. Use synthetic identities and rollback-only PostgreSQL integration fixtures.
+3. No force-push, rebase, amend or deletion of published history. Use atomic commits per logical task and expected-head updates.
+4. Do not weaken tests, skip substantive assertions, edit migration ledgers, replay QA wholesale into Production, or grant browser roles direct access to private helpers.
+5. No clinical protocol activation, local coding-policy adoption or staff acceptance without documented qualified human sign-off.
+6. No Production DDL/DML until exact source/ledger provenance, independent SQL/security review, backup/restore preflight, migration ordering, rollback plan and post-change read-back all pass.
+7. Documentation-, SQL- and test-only changes must avoid frontend builds where repository path filters permit. Do not trigger unnecessary Vercel builds or paid services.
+8. Keep owner-only tasks visible, but continue independent engineering work while they are pending.
 
-Clinical content must be governed as versioned, source-backed decision support. The WHO SMART/DAK approach is the preferred content model: workflows, personas, core data elements, terminology, decision-support logic, indicators and functional requirements. This does not mean adopting a new application or rewriting the database as FHIR.
+## Critical path
 
-## 2. Current stop-ship findings
+### Gate A — source, provenance and security
 
-### P0 — Pharmacy authorization
+- PR #250 is merged to `main`; Phase 61C code is present, and QA has applied Phase 61C. Production has not.
+- Complete PR #301's literal-aware QA source parity and PR #300's Phase 55B helper ACL/policy correction through independent review. PR #260 is closed unmerged and superseded by #300.
+- Verify Production's actual function owners, signatures, SECURITY DEFINER/search_path, EXECUTE ACLs, private-schema USAGE, RLS policies and trusted callers. The current Production helper ACL and dispense-wrapper exposure remain stop-ship findings.
+- Reconcile the full ordered chain from live migration ledgers and the manifest. Never assume that version order alone proves dependencies.
 
-- Production `public.atomic_pharmacy_dispense` and the QA counterpart currently require broad permission bits but do not themselves enforce the canonical pharmacist role.
-- Production `public.fn_dispense_prescription_with_invoice` checks `pharmacy.update` and `billing.create` but lacks the role boundary present in QA. QA's helper currently allows `pharmacist` and `legacy_pharmacist`; the canonical role policy must be resolved and applied consistently.
-- PR #250 is the implementation candidate. Its exact head has passing configured workflows, but there is no independent second-person review and no evidence that the migration was applied to QA or Production.
-- Require Doctor/Admin/Super Admin/legacy-role negative tests, no-side-effect assertions before idempotency writes, same-prescription different-key races, final-stock races, branch isolation, invoice atomicity and authenticated pharmacist acceptance.
+### Gate B — pharmacy and inventory integrity
 
-### P0/P1 — Private helper ACL divergence
+- Complete independent review and QA acceptance for PR #293 Phase 62: pre-handover cancellation, post-handover returns, quarantine, compensation, exact idempotency payloads, unknown/expired batch handling, historical price snapshots, branch isolation, immutable audit records and no-side-effect failure paths.
+- Reconcile PR #294 Phase 63 inventory ledger controls with Phase 62 and medicine identity. Verify historical stock-ledger baseline before any application; do not invent historical movements.
+- Resolve PR #210 medicine identity, pack size, base/dispense units, conversion, GTIN/barcode and duplicate safeguards. Physical pack attestation is not proof of product identity.
+- Keep the pharmacist-to-prescriber correction workflow fail-closed; Issue #217 remains open until an auditable clarification path is accepted.
 
-- Production `private.app_has_claim_branch(uuid)` and `private.sync_user_role_text()` have NULL ACLs (PostgreSQL default PUBLIC EXECUTE); QA has owner-only ACLs.
-- Track under Issue #218 and candidate PR #260. Verify all callers and schema USAGE before applying a forward-only correction. Do not grant browser roles direct access to private helpers.
+### Gate C — clinical and finance correctness
 
-### P1 — Migration and release governance
+- PR #292 pediatric dose/concentration/route governance: verify unknown DOB, missing/implausible weight, persisted mg-to-mL calculation, route/formulation, maximum dose, rounding and prescriber approval. No protocol activation without clinician sign-off.
+- PR #291 ICD-10: verify source/version/licensing, Arabic/English terminology and local coding rules. No fuzzy auto-diagnosis or local adoption without clinician approval.
+- PR #280 payment retries: verify immutable payment identity, exact SDG precision, idempotency, reversals, role scope, receipt provenance and reconciliation.
+- PR #258 printing: verify persisted patient-facing instructions, privacy, Arabic/English layout and failure/retry behavior; physical A4/thermal output remains an owner/staff gate.
 
-- Production and QA migration ledgers are materially different in count and baseline. Production is at 129 rows; QA is at 30. This is not a simple missing-migration count.
-- Reconcile the complete ordered source chain, baseline provenance, already-applied hosted changes and dependencies. Phase 61B is present in QA as version `20261113232719` but the manifest lists `20261114120000` as not applied; Production has no Phase61B row or helper. Resolve this exact source/version mismatch before Phase61C. Never replay blindly, edit migration ledger rows or assume QA can be copied to Production.
-- Main branch protection is not currently verified. Issue #253's latest direct evidence (2026-11-15) says protection was disabled; the current API integration returns 403, so recheck with an authorized read path before treating the issue as closed.
+### Gate D — QA, reliability and governance
 
-### P1 — Recovery and human acceptance
+- Reconcile PR #296 QA-only fixes against current `main`; resolve stale ancestry/mergeability and run integrated synthetic QA for registration, branch-scoped visits, expenses, pharmacy, finance and localization.
+- Review PR #290 PHI-safe liveness/readiness allowlist, PR #287 indexes/query plans, PR #269 no-side-effect coverage, PR #254 Repomix fork/workflow trust boundaries and token minimization, and PR #256 CI path routing. Keep security/database jobs protected.
+- Treat PR #298 as a low-risk CI minor update; treat PR #157 major dependency changes as a separate compatibility/security review. PR #288 is optional tooling, not a runtime dependency.
 
-- PR #297 records a successful independent encrypted database restore, checksums, off-site copy/read-back and structural parity. Overall DR remains OPEN pending accepted RPO/RTO/retention/cadence, timed control-plane recovery, Storage/Vault recovery, and independent acceptance.
-- Issue #199 remains open. Storage object bytes must be covered before the first real clinical attachment is stored.
-- Clinical, pharmacy, laboratory, finance, reception and physical-printer acceptance must be completed by authorized staff. Automated tests cannot substitute for these approvals.
+### Gate E — disaster recovery and controlled Production release
 
-## 3. Execution sequence
+- Complete Issue #199 / PR #297: encrypted backup freshness, independent restore, integrity checks, Storage object-byte recovery, Vault/secrets, control-plane reconstruction, accepted RPO/RTO/retention/cadence and timed independent rehearsal.
+- Resolve Issue #253 branch protection and independent-reviewer availability.
+- Only after Gates A–E pass: execute the verified migration sequence in a maintenance window, run post-change read-only ACL/RLS/function checks, synthetic smoke tests, rollback verification and owner/staff acceptance.
 
-### Stage 0 — Repository and evidence hygiene
+## Completion vocabulary
 
-- Establish one documentation entry point and one current project-state snapshot.
-- Preserve legacy plans and reports in archive; remove duplicate active roadmaps and stale root-level status clutter.
-- Classify open PRs by current base, code impact, exact-head evidence, dependencies and unique value. Close only superseded report PRs after preserving their findings.
-- Reconcile PR #250, #260, #296, #297 and the RHH workstream against current main and hosted state.
+Use these labels independently for each work item:
 
-### Stage 1 — P0 security and governance
+- **Planned** — not implemented.
+- **Implemented** — code/schema candidate exists.
+- **Technically tested** — exact-head tests passed in the stated environment.
+- **Evidence verified** — live read-only evidence or reproducible artifact confirms the claim.
+- **Independently reviewed** — separate qualified reviewer recorded approval.
+- **Clinically approved** — qualified clinician explicitly approved the clinical policy.
+- **Operationally accepted** — staff/device/UAT evidence recorded.
+- **Production applied** — exact migration/deployment applied and read back in Production.
+- **Blocked** — exact missing evidence/action and owner are named.
 
-- Complete independent SQL/security review of PR #250 and resolve canonical pharmacist role policy.
-- Add missing role gates to every public dispense entry point and prove denied calls create no idempotency, stock, invoice or audit side effects.
-- Reconcile Issue #218 / PR #260 helper ACLs and add caller/trigger regression tests.
-- Confirm branch protection and required exact-head checks; no self-approval for high-risk SQL/security changes.
+Open PRs, green historical CI, candidate migrations, route existence and successful preview deployments do not count as Production completion.
 
-### Stage 2 — Pharmacy, inventory and finance integrity
+## Current owner gates
 
-- Reconcile PRs #293 and #294 with #250 and #210; verify dependency order and one coherent migration chain.
-- Test cancellation before handover, quarantined returns after handover, immutable compensating movements, FEFO, expiry quarantine, write-offs, price history, idempotency and concurrent final-stock races.
-- Reconcile invoice-payment idempotency (#280) with saved receipts (#181), preserving payment identity, exact SDG precision, immutable ledger and reversal rules.
-
-### Stage 3 — Clinical correctness and terminology
-
-- Review pediatric decision support (#292) with clinician-approved source/versioned protocols, weight, concentration, route, maximum dose and unknown-age handling.
-- Complete ICD-10 validation (#291) with versioned source and local coding policy; do not auto-select a diagnosis or treatment from a fuzzy match.
-- Ensure all clinical decision-support content follows the approval lifecycle in the clinical guideline policy document.
-
-### Stage 4 — End-to-end workflow and device acceptance
-
-- Resolve QA operational blockers (#296) and prove exact role × branch × operation behavior.
-- Exercise Reception → GP → Lab → Pharmacy → Finance → Audit using synthetic QA accounts and records only.
-- Verify mobile widths, Arabic RTL, English LTR, keyboard/accessibility, print previews and physical A4/thermal/mobile printing.
-- Keep health telemetry (#290) PHI-safe and verify that readiness probes do not disclose internal or patient information.
-
-### Stage 5 — Disaster recovery and controlled release
-
-- Close the remaining DR scope in Issue #199 / PR #297, including timed control-plane recovery and an owner-approved policy.
-- Verify exact main SHA, CI, deployment source, database migration state, role matrix, backups and recovery immediately before any delegated Production change.
-- Promote only the canonical deployment after all stop-ship gates pass. Do not create synthetic Production transactions.
-- Owner retains final clinical/staff acceptance and real-world launch decision.
-
-## 4. Non-waivable release gates
-
-1. No unauthorized dispense path; all public RPCs enforce the approved pharmacist role and branch scope.
-2. All SECURITY DEFINER routines are reviewed by purpose, ACL, schema exposure, fixed search_path, caller privileges and side effects; advisor counts alone are not a verdict.
-3. RLS, grants, branch attribution and private helper ACLs pass positive and negative role tests.
-4. Migration provenance and forward-only order are reconciled; no manual ledger repair.
-5. Financial and stock operations are atomic, idempotent, immutable/auditable and concurrency-tested.
-6. Clinical decision support and ICD-10 rules are approved by a clinician and traceable to source/version.
-7. Independent encrypted backup restore and required Storage/Vault/control-plane recovery are proven.
-8. Authorized staff acceptance, Arabic/English mobile acceptance and physical printing are complete.
-9. Exact-head CI passes; skipped mandatory checks are not passes; branch protection is verified.
-10. The owner explicitly accepts the final operational release decision.
-
-## 5. Scope exclusions until the gates close
-
-- No microservices migration, new EMR replacement, full FHIR server, event-sourcing rewrite or new paid platform.
-- No production synthetic test data or manual migration-ledger edits.
-- No clinical protocol activation based only on a software implementation or web research.
-- No agent-specific runtime/CLI integration as a project dependency; use the agent-neutral Spec Kit baseline.
-- No optional UX polish ahead of P0 security, pharmacy/inventory correctness, DR and staff acceptance.
-
-## 6. Time and progress accounting
-
-The previously suggested 8–12 day compression is **not approved as a delivery commitment**. It was a planning hypothesis before the second audit exposed additional cross-environment and repository-cleanup work. Re-estimate only after PR deduplication, dependency reconciliation, independent reviews and owner-controlled acceptance tasks are separated. Do not publish a single completion percentage until engineering, clinical, operational and DR gates share one evidence-backed denominator.
+See the owner-only section in `docs/PROJECT_STATE.md`. Do not repeatedly interrupt unrelated work to ask for the same credentials, physical device, clinical sign-off or branch-protection action.
