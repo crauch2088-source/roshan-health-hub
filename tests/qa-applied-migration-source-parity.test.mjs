@@ -106,8 +106,11 @@ test("SQL normalization preserves whitespace and comment markers inside quoted l
   assert.ok(normalized.includes("$$ Dollar  text -- literal /* not a comment */ $$"));
   assert.notEqual(normalize("SELECT 'a  b'"), normalize("SELECT 'a b'"));
   assert.notEqual(normalize("SELECT 'a -- b'"), normalize("SELECT 'a b'"));
-  assert.equal(normalize("SELECT 1; -- outer comment
-SELECT 2;"), "select 1; select 2;");
+  assert.equal(
+    normalize(`SELECT 1; -- outer comment
+SELECT 2;`),
+    "select 1; select 2;",
+  );
 });
 
 test("QA-applied pharmacy migration sources match the recorded SQL hashes", () => {
