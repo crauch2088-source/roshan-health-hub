@@ -1,7 +1,7 @@
 # Roshan Health Hub — Master Plan
 
-**Current evidence snapshot:** `docs/PROJECT_STATE.md` (2026-11-29 post-merge reconciliation).  
-**Implementation source of truth:** `main`; last application-code baseline `50c24eabc840c4171f12617a139b57b1ba3375b0`. Later commits `40b1b216` (CI-only) and `d4acad9e` (docs-only) do not change the runtime application.  
+**Current evidence snapshot:** `docs/PROJECT_STATE.md` (2026-11-29 post-merge reconciliation, including PR #303).  
+**Implementation source of truth:** `main`; last application-code baseline `50c24eabc840c4171f12617a139b57b1ba3375b0`. Later commits `40b1b216` (CI-only), `d4acad9e` (docs-only) and `7c2cfee0` (docs-only) do not change the runtime application.  
 **Historical plans:** `docs/archive/MASTER_PLAN_HISTORY.md` and dated review documents. Older status claims are historical unless reconfirmed in the current snapshot.
 
 ## Mission and release definition
