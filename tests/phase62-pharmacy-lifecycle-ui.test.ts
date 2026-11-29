@@ -282,7 +282,8 @@ test("pharmacy route contract uses lifecycle wrappers, role guards, idempotency 
     assert.match(source, new RegExp(`${fnName}\\s*\\(`), `Expected pharmacy.tsx to call ${fnName}`);
   }
 
-  assert.ok(source.includes("isPharmacist"), "Expected pharmacy.tsx to check isPharmacist");
+  assert.match(source, /const isCanonicalPharmacist = user\?\.role_code === "pharmacist"/);
+  assert.match(source, /const canDispense = can\("pharmacy.update"\) && isCanonicalPharmacist/);
   assert.ok(
     source.includes('can("pharmacy.update")'),
     'Expected pharmacy.tsx to check can("pharmacy.update")',
