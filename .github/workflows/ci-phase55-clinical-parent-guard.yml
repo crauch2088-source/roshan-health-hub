@@ -43,7 +43,6 @@ jobs:
             -f db/tests/phase55_legacy_state.sql \
             -f db/roshan_phase55_clinical_parent_guard_acl_reconciliation.sql \
             -f db/roshan_phase55b_private_helper_acl_reconciliation.sql \
-            -f db/roshan_phase55b_private_helper_acl_reconciliation.sql \
             -f db/tests/phase36_behavioral_assertions.sql \
             -f db/tests/phase55_clinical_parent_guard_assertions.sql
 
