@@ -33,6 +33,16 @@ QA also has the Phase 55 clinical-parent guard (`20261103155227`). Phase 62 and 
 - `public.fn_dispense_prescription_with_invoice` and `public.atomic_pharmacy_dispense` remain executable by `authenticated` and `authenticator`; QA's hardened public entry points are limited to authenticated and require the canonical pharmacist boundary.
 - Production does not have the Phase 55/55B ACL repair or Phase 57 → 57B → 61 → 61B → 61C dispensing chain. Production migration ordering, source/ledger provenance, independent security review, fresh backup/restore and post-change read-back remain stop-ship gates.
 
+### Production Security Advisor — 2026-11-29
+
+The live Production Security Advisor reports five lint categories; they are not five equivalent exploitable defects:
+
+- Two private pharmacy idempotency tables have RLS enabled without policies. They are in the `private` schema and intentionally have no browser-role policies; do not add permissive policies to silence the lint.
+- `pg_trgm` is installed in `public`. Moving it requires extension/operator/index dependency review, not a blind schema move.
+- `public.setup_required()` is callable by anon/authenticated as SECURITY DEFINER. Its definition has an empty fixed search_path and returns only the boolean from `private.setup_required()` for bootstrap routing; treat this as a minimal intentional disclosure and preserve the empty search_path.
+- 26 authenticated-callable SECURITY DEFINER RPCs are reported. Read-only catalog inspection found all 26 owned by postgres and configured with an empty fixed search_path; 24 directly contain an auth/permission gate, `complete_visit_atomic()` delegates to guarded `complete_clinical_visit_and_bill()`, and `setup_required()` is the boolean-only exception. This static screen does not replace independent per-function branch/role/call-chain review. The direct private-helper invocation and public dispensing wrapper exposure remain stop-ship findings.
+- Supabase Auth leaked-password protection is disabled. No Auth-configuration control is exposed through the connected database tools; enable it in the Auth settings after confirming plan/impact, then test signup/password-change behavior. No Auth setting was changed in this campaign.
+
 ### QA improvements verified
 
 - Phase 55B is applied and the corresponding private helpers have owner-only ACLs in QA.
