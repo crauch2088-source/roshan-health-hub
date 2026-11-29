@@ -1,61 +1,64 @@
 # Roshan Health Hub — Task Registry
 
-**Last reconciled:** 2026-11-29 against `main` `7c2cfee0dbd55ae1333c5af8cc1598294ecdfe06`, live open PRs/issues, exact-head workflows and read-only Production/QA evidence.
+**Last reconciled:** 2026-11-29 against `main` `73d7dc417d6713dab1f7482d1279bbfb8e60ed0e`, live PR/issue inventory, Vercel Production and Supabase QA/Production ledgers.
 
-## P0 — stop-ship security and release integrity
-
-| Item | Current state | Next action / gate |
-|---|---|---|
-| PR #250 — pharmacist-only atomic dispense | Merged to main as `50c24eab`; Phase 61C is applied in QA but not Production | Independent second-person SQL/security review; verify ordered Production prerequisites and DR before any Production migration |
-| Issue #218 / PR #300 — Phase 55B private-helper ACL | PR #260 closed unmerged; #300 is open/non-Draft at `af26d4b0`, 6/6 workflows pass; Phase 55B is present in QA, not Production | Independently review every caller, owner, schema USAGE, EXECUTE ACL and replacement RLS policy; controlled Production rollout only after recovery gates |
-| Issue #253 — protect main | Live GitHub branch read: `protected=false`, required checks off | Owner-level ruleset/branch-protection action and viable independent reviewer; do not self-approve or lock out the sole maintainer |
-| Issue #199 / PR #297 — backup/restore/DR | PR #297 open/Draft at `3f224e25`; evidence workflow passed; database restore evidence exists but full DR remains open | Accept RPO/RTO/retention/cadence; timed independent rehearsal; Storage object bytes, Vault/secrets and control-plane recovery; local decryption/toolchain and owner acceptance |
-
-## P1 — release prerequisites and core workflows
+## P0 — Production security and recovery gates
 
 | Item | Current state | Next action / gate |
 |---|---|---|
-| PR #301 — Phase 61 QA source parity | Open/non-Draft at `93233d87`, 8/8 workflows pass; literal-aware normalizer; six QA migration source hashes match | Independent source/provenance review; merge only after review and current ancestry check |
-| PR #293 — Phase 62 pharmacy lifecycle | Open/Draft at `dc7e101a`, 8/8 workflows pass, including PostgreSQL 17 integration and two-session concurrency | Independent SQL/security review; synthetic authenticated pharmacist QA acceptance; verify finance compensation and physical workflow |
-| PR #294 — Phase 63 inventory ledger | Open/Draft at `88417c6d`; configured workflows pass, including PostgreSQL 17 and two-session concurrency; old base `79d81f08` | Sync with main; strengthen deterministic lock-wait evidence; verify historical stock-ledger baseline; independent SQL review |
-| PR #296 — QA operational blockers | Open/Draft at `e8e1c961`; exact-head 8/8 workflows passed; base `3bc317b0`, GitHub currently reports mergeable false | Reconcile conflicts/ancestry with current main; integrated QA acceptance for branch RLS, duplicates, expenses, localization and pharmacy flows |
-| PR #210 / #263 — medicine identity and catalogue review | Open; physical pack/base-unit/GTIN/duplicate identity gaps remain | No bulk inference; preserve historical identity; explicit pharmacist pack inspection and catalogue acceptance |
-| PR #292 — pediatric prescribing safety | Open; exact-head workflows previously 8/8 | Unknown DOB/weight fail-closed behavior, persisted dose/concentration calculation, route/formulation review and qualified clinician approval |
-| PR #291 — ICD-10 validation | Open; exact-head workflows previously 8/8 | Versioned source/licensing, local coding rules and clinician-approved mapping; no fuzzy auto-diagnosis |
-| PR #280 — invoice payment retry idempotency | Open; exact-head workflows previously 9/9 | Financial integrity review: immutable payment identity, exact SDG precision, reversals, roles and receipt provenance |
-| PR #258 — saved prescription/document printing | Open; exact-head workflows previously 9/9 | Refresh manifest provenance; verify persisted instructions and physical A4/thermal/mobile output |
+| Issue #218 — Production private-helper ACL gap | PR #305 merged Phase 55B correction and Phase 61 QA-source parity tests; QA has Phase 55B (`20261125225912`), Production remains unchanged | Independent second-person SQL/security review; reconcile Phase 55→55B and all dependent dispensing migrations; fresh backup/restore; authorized Production rollout and post-change ACL read-back |
+| Issue #199 / PR #297 — encrypted backup and DR | Latest successful encrypted Production backup is runner #31 on 2026-11-26; 78h55m gap exceeded 24h RPO; owner-side age decrypt/restore and measured RTO remain unverified | Run a fresh encrypted backup, verify Drive read-back/checksum, owner-side decryption, isolated PG17 restore, RPO/RTO/retention, Storage bytes, Vault/secrets and control-plane recovery. Manual dispatch from this interface was blocked by platform safety; no alternate route attempted |
+| Issue #253 — branch protection | `main` now requires PRs; force push/deletion disabled; linear history, conversation resolution and admin enforcement enabled | Add a real independent reviewer and a lightweight always-running required CI gate; approvals/check contexts remain unset to avoid single-owner lockout |
 
-## P2 — reliability and engineering efficiency
+## P1 — Clinical, pharmacy and finance workflows
 
-- PR #290: PHI-safe liveness/readiness and telemetry; review output allowlist and ensure no PHI leakage.
-- PR #287: Phase 61 correction-workflow indexes; confirm query-plan benefit and migration dependencies.
-- PR #269: correction workflow no-side-effect tests; independent security review remains separate.
-- PR #254: Repomix/context snapshots; review fork/workflow_run trust boundaries, secret scanning and artifact data minimization.
-- PR #256: CI path routing; preserve all protected database/security jobs and exact-head required checks.
-- PR #157: npm major updates; separate compatibility/security review, no blanket merge.
-- PR #288: optional Antigravity CLI documentation; not a runtime dependency or release gate.
+| Item | Current state | Next action / gate |
+|---|---|---|
+| Issue #217 — pharmacist-to-prescriber correction | Engineering workflow, Phase 61C and Phase 61D tests/indexes merged; Phase 61D applied to QA; fail-closed dispense preserved | Real pharmacist and prescriber acceptance on browser/mobile in RTL and LTR; confirm request/resolve/reissue UX and audit history |
+| PR #293 — Phase 62 pharmacy lifecycle | Open/Draft; exact-head PostgreSQL 17 and concurrency workflows previously passed | Independent SQL/security review; authenticated pharmacist QA acceptance for pre-handover cancellation, post-handover quarantine/return and immutable compensation |
+| PR #294 — Phase 63 inventory ledger | Open/Draft, stale base | Rebase; deterministic lock-wait proof; historical stock-ledger baseline and no invented movements; independent review and pharmacist acceptance |
+| PR #210 / #263 — medicine identity/catalogue | Open; product identity, pack size, base-unit/dispense conversion and GTIN evidence incomplete | Explicit physical pack attestation by pharmacist; no bulk inference or fuzzy identity matching |
+| PR #292 — pediatric dose governance | Open; code/test candidate only | Clinician review of unknown DOB/weight, concentration, route/formulation, max dose, rounding and approval; no protocol activation before sign-off |
+| PR #291 — ICD-10 validation | Open; dataset-backed scaffolding only | Verify source/version/licensing, Arabic/English terminology and local coding rules; clinician approval; no fuzzy auto-diagnosis |
+| PR #280 — payment retry idempotency | Open; finance-affecting candidate | Independent financial integrity review: immutable payment identity, exact SDG precision, reversals, role scope, receipt provenance and reconciliation |
+| PR #258 — prescription/document printing | Open; persisted-print candidate | Privacy/layout review and real A4/thermal/mobile printer acceptance |
+| PR #296 — QA operational blockers | Open/Draft, stale base; exact-head 8/8 workflows passed; QA-only operational fixes already applied | Reconcile current main and ensure app/RPC backward compatibility before merge/deploy; synthetic QA for branch RLS, duplicates, expenses, pharmacy and localization |
+
+## P2 — Engineering and maintenance
+
+| PR | Current state / gate |
+|---|---|
+| #254 Repomix snapshots | Open/Draft; optional artifact automation; review token/fork trust boundaries and artifact minimization |
+| #256 CI path routing | Open; preserve security/database jobs and exact-head checks; avoid making required contexts permanently pending |
+| #288 Antigravity CLI docs | Open; optional tooling only, not a runtime dependency |
+| #157 npm major updates | Open; separate compatibility/security review; no blanket upgrade |
+| #263 catalogue review report | Open; review evidence only, not product identity approval |
+
+## Merged work in this campaign
+
+- PR #305 — Phase 55B private-helper ACL correction + Phase 61 QA source-parity test; 9/9 exact-head workflows passed. No hosted DB migration from the merge.
+- PR #306 — liveness and explicitly Supabase-Auth-only readiness endpoints; deployed to Production and live-tested. No telemetry egress or database change.
+- PR #307 — Phase 61D FK indexes, catalog assertions, full-row correction no-side-effect snapshots, Phase 57/57B guards and canonical Phase 49/50/61/61B/61C/61D replay; 5/5 exact-head workflows passed. Phase 61D applied to QA as `20261129102050`; QA unindexed-FK advisor findings now zero.
+- Earlier merged: #250, #298, #299, #302, #303 and #304.
+
+## Closed/superseded PRs
+
+- #260 superseded by #300/#305.
+- #269 and #287 superseded by #307.
+- #290 closed after health probes were isolated into #306; telemetry remains deferred pending an approved endpoint and data-egress policy.
+- #300 and #301 superseded by #305.
 
 ## Open issue register
 
-- #199 — encrypted backup, restore and full DR acceptance.
-- #217 — auditable pharmacist-to-prescriber correction workflow; keep dispensing fail-closed.
-- #218 — Production private-helper EXECUTE ACL gap; close only after exact ACL/call-chain evidence and authorized rollout.
-- #253 — main branch protection and required checks; owner-level action.
+- #199 — backup freshness, owner-side decryption, full DR and RPO/RTO acceptance.
+- #217 — real pharmacist/prescriber RTL/LTR browser/mobile acceptance; keep dispense fail-closed.
+- #218 — Production Phase 55/55B and dependent dispensing ACL chain; no Production DDL yet.
+- #253 — independent reviewer and required CI gate; branch protection is partial.
 
-## Closed/superseded records
+## Completion rules
 
-- PR #250 merged to main on 2026-11-25; do not continue listing it as open.
-- PR #260 closed unmerged; PR #300 is the active Phase 55B ACL correction.
-- PR #299 merged documentation cleanup on 2026-11-25; its 2026-11-25 snapshot is historical and is superseded by the 2026-11-29 live snapshot.
-- PR #298 merged on 2026-11-29 after main synchronization and 2/2 exact-head CI; Vercel skipped Production deployment because the merge changed only a CI workflow file.
-- PR #302 merged on 2026-11-29 as d4acad9e; documentation-only state/plan/registry refresh, no runtime or database changes.
-- PR #303 merged on 2026-11-29 as 7c2cfee0; documentation-only post-merge state correction, no runtime or database changes.
-- Do not merge stale report PRs or import outdated SHAs/status claims.
-
-## Deduplication and completion rules
-
-1. One authoritative current status per task; historical reports remain preserved but do not override live evidence.
-2. Distinguish code merged, QA applied, Production applied, clinically approved and operationally accepted.
-3. A green CI run is evidence only for the exact commit and jobs that actually executed. Skipped jobs are not passes.
-4. Do not infer missing product/medicine identity, historical prices, stock movements, clinical values or migration history.
-5. No Production mutation until security review, provenance, recovery, ordering and read-back gates are all satisfied.
+1. Distinguish source merged, QA applied, Production applied, clinically approved and operationally accepted.
+2. A green workflow proves only the exact commit and jobs that actually ran; skipped jobs are not passes.
+3. Do not infer medicine identity, historical prices, stock movements, clinical values or migration history.
+4. No Production mutation until independent security review, source/ledger provenance, fresh backup/restore, migration ordering, rollback and read-back gates pass.
+5. Physical printing, staff UAT and clinical policy approval require real qualified humans; do not mark them complete from CI.

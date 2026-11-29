@@ -1,7 +1,7 @@
 # Roshan Health Hub — Master Plan
 
-**Current evidence snapshot:** `docs/PROJECT_STATE.md` (2026-11-29 post-merge reconciliation, including PR #303).  
-**Implementation source of truth:** `main`; last application-code baseline `50c24eabc840c4171f12617a139b57b1ba3375b0`. Later commits `40b1b216` (CI-only), `d4acad9e` (docs-only) and `7c2cfee0` (docs-only) do not change the runtime application.  
+**Current evidence snapshot:** `docs/PROJECT_STATE.md` (2026-11-29 post-merge reconciliation, main `73d7dc41`, QA Phase 61D applied).  
+**Implementation source of truth:** `main` at `73d7dc417d6713dab1f7482d1279bbfb8e60ed0e`. Production application deployment is `db319c84da6cb3df9a878cce8814f08bd987cda6` (PR #306); later main commits #305/#307 are DB/test/manifest changes and did not replace that app deployment.  
 **Historical plans:** `docs/archive/MASTER_PLAN_HISTORY.md` and dated review documents. Older status claims are historical unless reconfirmed in the current snapshot.
 
 ## Mission and release definition
@@ -23,8 +23,8 @@ Deliver a safe, low-cost, bilingual, multi-branch clinic system for real operati
 
 ### Gate A — source, provenance and security
 
-- PR #250 is merged to `main`; Phase 61C code is present, and QA has applied Phase 61C. Production has not.
-- Complete PR #301's literal-aware QA source parity and PR #300's Phase 55B helper ACL/policy correction through independent review. PR #260 is closed unmerged and superseded by #300.
+- PR #250 is merged; Phase 61C is present in `main` and applied in QA, not Production.
+- PR #305 merged the Phase 55B helper ACL/policy correction and Phase 61 QA source-parity tests. QA has Phase 55B; Production does not. Independent review and controlled Production rollout remain open. PR #300/#301 are closed as superseded by #305.
 - Verify Production's actual function owners, signatures, SECURITY DEFINER/search_path, EXECUTE ACLs, private-schema USAGE, RLS policies and trusted callers. The current Production helper ACL and dispense-wrapper exposure remain stop-ship findings.
 - Reconcile the full ordered chain from live migration ledgers and the manifest. Never assume that version order alone proves dependencies.
 
@@ -33,7 +33,7 @@ Deliver a safe, low-cost, bilingual, multi-branch clinic system for real operati
 - Complete independent review and QA acceptance for PR #293 Phase 62: pre-handover cancellation, post-handover returns, quarantine, compensation, exact idempotency payloads, unknown/expired batch handling, historical price snapshots, branch isolation, immutable audit records and no-side-effect failure paths.
 - Reconcile PR #294 Phase 63 inventory ledger controls with Phase 62 and medicine identity. Verify historical stock-ledger baseline before any application; do not invent historical movements.
 - Resolve PR #210 medicine identity, pack size, base/dispense units, conversion, GTIN/barcode and duplicate safeguards. Physical pack attestation is not proof of product identity.
-- Keep the pharmacist-to-prescriber correction workflow fail-closed; Issue #217 remains open until an auditable clarification path is accepted.
+- The pharmacist-to-prescriber correction workflow and Phase 61D index/test hardening are merged; Phase 61D is applied to QA. Keep dispensing fail-closed; Issue #217 remains open until real pharmacist/prescriber RTL/LTR browser/mobile acceptance.
 
 ### Gate C — clinical and finance correctness
 
@@ -45,13 +45,15 @@ Deliver a safe, low-cost, bilingual, multi-branch clinic system for real operati
 ### Gate D — QA, reliability and governance
 
 - Reconcile PR #296 QA-only fixes against current `main`; resolve stale ancestry/mergeability and run integrated synthetic QA for registration, branch-scoped visits, expenses, pharmacy, finance and localization.
-- Review PR #290 PHI-safe liveness/readiness allowlist, PR #287 indexes/query plans, PR #269 no-side-effect coverage, PR #254 Repomix fork/workflow trust boundaries and token minimization, and PR #256 CI path routing. Keep security/database jobs protected.
+- PR #306 merged liveness and explicitly Supabase-Auth-only readiness endpoints; live Production checks passed. The telemetry dispatcher from #290 was not merged because no approved sink/data-egress policy exists.
+- PR #307 merged Phase 61D FK indexes and stronger full-row no-side-effect tests; 5/5 exact-head workflows passed. Phase 61D is applied in QA as `20261129102050`; QA Performance Advisor now reports zero unindexed-FK findings. PR #269/#287 are closed as superseded.
+- PR #254 Repomix snapshots and PR #256 CI path routing remain optional engineering work; preserve fork/workflow trust boundaries and all security/database jobs.
 - Treat PR #298 as a low-risk CI minor update; treat PR #157 major dependency changes as a separate compatibility/security review. PR #288 is optional tooling, not a runtime dependency.
 
 ### Gate E — disaster recovery and controlled Production release
 
-- Complete Issue #199 / PR #297: encrypted backup freshness, independent restore, integrity checks, Storage object-byte recovery, Vault/secrets, control-plane reconstruction, accepted RPO/RTO/retention/cadence and timed independent rehearsal.
-- Resolve Issue #253 branch protection and independent-reviewer availability.
+- Complete Issue #199 / PR #297: latest successful encrypted Production backup is 2026-11-26 (run #31); the 78h55m interval exceeded the approved 24-hour RPO. Owner-side age decryption/restore, measured RTO, Storage object-byte recovery, Vault/secrets, control-plane reconstruction and timed independent rehearsal remain open. The manual dispatch was blocked by platform safety; no new backup was started.
+- Main branch protection is partially enabled: PR required, force-push/deletion blocked, linear history and conversation resolution required, admin enforcement on. Issue #253 remains open because there is no independent reviewer, no required approval and no always-running required CI context.
 - Only after Gates A–E pass: execute the verified migration sequence in a maintenance window, run post-change read-only ACL/RLS/function checks, synthetic smoke tests, rollback verification and owner/staff acceptance.
 
 ## Completion vocabulary
@@ -73,3 +75,13 @@ Open PRs, green historical CI, candidate migrations, route existence and success
 ## Current owner gates
 
 See the owner-only section in `docs/PROJECT_STATE.md`. Do not repeatedly interrupt unrelated work to ask for the same credentials, physical device, clinical sign-off or branch-protection action.
+
+
+### Live release-gate reconciliation — 2026-11-29
+
+- `main`: `73d7dc417d6713dab1f7482d1279bbfb8e60ed0e`; Production application: `db319c84da6cb3df9a878cce8814f08bd987cda6`.
+- QA: 33 migration records, latest `20261129102050`; Phase 61D applied and all seven correction-workflow FK indexes verified. Performance Advisor reports zero unindexed-FK findings.
+- Production: 129 migration records, latest `20261102232941`; no Phase 55/55B/57/57B/61/61B/61C chain or correction workflow tables. No Production DDL was performed in this campaign.
+- Health endpoints are deployed and live-tested; readiness is Auth-only, not a database health assertion.
+- Main branch protection is partially active; Issue #253 remains open for independent reviewer and required CI gate.
+- Do not advance Production until independent security review, fresh backup/restore, exact migration ordering, staff acceptance and rollback/read-back gates are complete.
