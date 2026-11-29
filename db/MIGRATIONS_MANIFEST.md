@@ -359,3 +359,14 @@ Owner authorization for implementation, merge and environment work was given on 
 The file `db/qa-applied-migration-source-parity.json` records normalized SHA-256 hashes read from the QA `supabase_migrations.schema_migrations.statements` ledger for Phases 57, 57B, 61, 61B and 61C. The accompanying test checks repository source against those exact QA-applied hashes. This is a QA source-provenance check, not proof that Production has those migrations.
 
 Phase 61 source was restored to the SQL actually applied in QA. The extra `private.app_has_role_permission` definition and role-based correction policy edits had been introduced into the Phase 61 source after QA application; that helper and role boundary belong to the subsequent Phase 61B migration. Phase 61B remains the single owner of that role-boundary implementation.
+
+
+## Phase 61D candidate — correction workflow FK indexes (2026-11-17)
+
+The 2026-11-17 QA Performance Advisor returned seven unindexed foreign keys introduced by the Phase 61 correction workflow. A read-only catalog inspection mapped them to correction-request columns replacement_prescription_id, corrected_item_id, patient_id, requested_by, resolved_by and visit_id, plus correction-event actor_id. The current Phase 61 indexes already cover request_id, prescription_id, prescription_item_id and branch_id; those are intentionally not duplicated.
+
+- Candidate: db/roshan_phase61d_correction_workflow_fk_indexes.sql.
+- Disposable PostgreSQL 17 assertion: db/tests/phase61d_correction_workflow_fk_indexes_assertions.sql.
+- CI: .github/workflows/ci-phase61-prescription-correction.yml replays Phase 61, 61B and 61D and verifies every index is valid, ready, non-unique, non-partial and a single-column btree index.
+- Phase 61D is independent of the Phase 61C role-boundary candidate, but requires the Phase 61 correction tables. It is repository/CI-only and is not applied to hosted QA or Production.
+- Production's two separate unindexed FKs on private.pharmacy_dispense_idempotency_legacy_20261103 remain outside this scope pending table-use/dependency review. Do not remove or blanket-modify that legacy table.
