@@ -3,7 +3,7 @@
 Last captured catalog fingerprint: **2026-10-21**, PostgreSQL **17.6**, schema snapshot at migration **115** (`20261020232033_roshan_phase39_permissions_lab_catalog_and_audit_closure`). The seven-category SHA-256 fingerprint is recorded in `docs/live-catalog-fingerprint-v115.json`; clean-room CI replays migrations 113–115 and requires exact count + digest matches.
 
 
-## Live ledger freshness notice — 2026-11-09
+## Live ledger freshness notice — 2026-11-29
 
 Read-only live ledgers rechecked 2026-11-29 contain 129 Production rows (latest `20261102232941`) and 33 QA rows (latest `20261129102050`). This manifest's catalog fingerprint remains v115 and is not a full current ledger/source map. See [`docs/LIVE_MIGRATION_LEDGER_RECONCILIATION_2026-11-09.md`](../docs/LIVE_MIGRATION_LEDGER_RECONCILIATION_2026-11-09.md). The CI source-parity job validates the tracked subset only; it does not prove live-ledger parity. Phase 57 is QA-applied as `20261104065852`. Its immutable source is restored byte-for-byte on `main` by merged PR #228 (10,954 stored/source bytes; MD5 `921970d4d86b32dccd430a0ea0ef8745`; Git blob `9db6768999352c32081f69b5e665c3cc95452616`). Phase 57B free-text/external-prescription rejection is applied in QA as `20261111215510`; it is not applied to Production. Production has no Phase 57/57B ledger row and its current function still uses `COALESCE(pi.quantity,1)`. Do not replay historical ledger rows or infer that Production is reconciled.
 
