@@ -6,7 +6,7 @@
 
 ## Executive state
 
-- `main`: `40b1b2167fd361a880f8b8d4eb1f54c630147189` — signed/verified merge of PR #250, the canonical pharmacist-only atomic dispensing code boundary.
+- `main`: `40b1b2167fd361a880f8b8d4eb1f54c630147189` — signed/verified merge of PR #298. Its parent `50c24eab` merged PR #250, the canonical pharmacist-only atomic dispensing code boundary.
 - Vercel Production: **READY / PROMOTED** from `50c24eab`. The later `main` commit `40b1b216` changes only the pinned setup-uv action in a CI workflow; Vercel cancelled its deployment through the ignored-build step, so Production remains on `50c24eab`.
 - GitHub `main` protection: **disabled** (`protected=false`; required status checks are off). Issue #253 remains open and requires owner-level repository settings.
 - Open pull requests: **20** (including this documentation PR #302). Open issues: **4** (#199, #217, #218, #253).
@@ -52,7 +52,7 @@ The migration counts are environment-specific and must not be reconciled by repl
 | #296 | Open, Draft; stale base/conflict | `e8e1c961`; recorded 9/9 workflows passed; QA-only operational fixes | Reconcile against current main, resolve mergeability, integrated QA acceptance |
 | #297 | Open, Draft | `3f224e25`; DR evidence workflow passed | Full DR policy/rehearsal, Storage/Vault/control-plane recovery and owner acceptance |
 
-Additional open implementation/review PRs: #210 medicine identity and pack attestation; #291 ICD-10 validation; #292 pediatric dose/concentration/route governance; #258 saved prescription/document printing; #280 invoice-payment retry idempotency; #290 PHI-safe readiness/telemetry; #287 Phase 61 indexes; #269 correction no-side-effect tests; #254 Repomix snapshots; #256 CI path routing; #288 optional Antigravity setup; #298 setup-uv minor update; #157 npm major updates; #263 medicine-catalogue review report.
+Additional open implementation/review PRs: #210 medicine identity and pack attestation; #291 ICD-10 validation; #292 pediatric dose/concentration/route governance; #258 saved prescription/document printing; #280 invoice-payment retry idempotency; #290 PHI-safe readiness/telemetry; #287 Phase 61 indexes; #269 correction no-side-effect tests; #254 Repomix snapshots; #256 CI path routing; #288 optional Antigravity setup; #157 npm major updates; #263 medicine-catalogue review report; #302 current-state documentation.
 
 PR #293 now includes exact-payload idempotency retries, fail-closed unknown-expiry quarantine restock, fail-closed missing/ambiguous historical price snapshots for compensation, a stable cancellation-history assertion, canonical pharmacist UI gating and Prettier formatting. These changes are tested in disposable PostgreSQL 17 CI fixtures; they have not been applied to a hosted database.
 
