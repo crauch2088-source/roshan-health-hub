@@ -127,7 +127,24 @@ BEGIN
   PERFORM set_config('test.perms', 'pharmacy.read,pharmacy.update', true);
   PERFORM set_config('test.super_admin', 'false', true);
 
-  -- 1. Pre-handover cancellation on unpaid invoice
+  -- 1. Missing historical price must fail closed before cancellation/restock.
+  UPDATE public.prescription_items SET unit_price = NULL WHERE prescription_id = v_rx_unpaid;
+  BEGIN
+    PERFORM public.cancel_dispense_before_handover(v_rx_unpaid, 'Patient declined before pickup', v_idem_1);
+    RAISE EXCEPTION 'Expected cancellation_price_snapshot_missing';
+  EXCEPTION WHEN SQLSTATE '22023' THEN
+    IF SQLERRM NOT LIKE '%cancellation_price_snapshot_missing%' THEN
+      RAISE EXCEPTION 'Expected cancellation_price_snapshot_missing, got: %', SQLERRM;
+    END IF;
+  END;
+  SELECT quantity_remaining INTO v_qty FROM public.pharmacy_inventory WHERE id = v_batch_valid;
+  SELECT stock_quantity INTO v_med_qty FROM public.medicines WHERE id = v_med_1;
+  IF v_qty <> 50 OR v_med_qty <> 60 THEN
+    RAISE EXCEPTION 'Missing price snapshot changed stock before cancellation: %/%', v_qty, v_med_qty;
+  END IF;
+  UPDATE public.prescription_items SET unit_price = 25.00 WHERE prescription_id = v_rx_unpaid;
+
+  -- 1b. Valid historical price allows the cancellation and correct compensation.
   v_cancel_id := public.cancel_dispense_before_handover(v_rx_unpaid, 'Patient declined before pickup', v_idem_1);
   SELECT quantity_remaining INTO v_qty FROM public.pharmacy_inventory WHERE id = v_batch_valid;
   SELECT stock_quantity INTO v_med_qty FROM public.medicines WHERE id = v_med_1;
@@ -262,6 +279,20 @@ BEGIN
   PERFORM public.confirm_pharmacy_handover(v_rx_exp);
   v_ret_id_3 := public.record_post_handover_return(v_rx_exp, v_med_1, v_batch_expired, 1, 'unopened_intact', 'Expired batch return', v_idem_6);
   SELECT id INTO v_q_id_3 FROM public.pharmacy_return_quarantine WHERE return_id = v_ret_id_3;
+
+  UPDATE public.prescription_items SET unit_price = NULL WHERE prescription_id = v_rx_exp;
+  BEGIN
+    PERFORM public.record_post_handover_return(
+      v_rx_exp, v_med_1, v_batch_expired, 1, 'unopened_intact',
+      'Missing historical price snapshot', gen_random_uuid()
+    );
+    RAISE EXCEPTION 'Expected return_price_snapshot_missing';
+  EXCEPTION WHEN SQLSTATE '22023' THEN
+    IF SQLERRM NOT LIKE '%return_price_snapshot_missing%' THEN
+      RAISE EXCEPTION 'Expected return_price_snapshot_missing, got: %', SQLERRM;
+    END IF;
+  END;
+  UPDATE public.prescription_items SET unit_price = 25.00 WHERE prescription_id = v_rx_exp;
 
   BEGIN
     PERFORM public.resolve_quarantine_disposition(v_q_id_3, 'approved_restock', 'Try restock expired');

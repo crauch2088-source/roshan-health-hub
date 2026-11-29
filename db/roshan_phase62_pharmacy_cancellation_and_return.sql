@@ -278,6 +278,16 @@ BEGIN
   IF v_rx.status <> 'dispensed' THEN
     RAISE EXCEPTION 'prescription_not_dispensed' USING ERRCODE = '22023';
   END IF;
+  IF EXISTS (
+    SELECT 1
+      FROM public.prescription_items pi
+     WHERE pi.prescription_id = p_prescription_id
+       AND pi.deleted_at IS NULL
+       AND COALESCE(pi.dispensed_quantity, 0) > 0
+       AND pi.unit_price IS NULL
+  ) THEN
+    RAISE EXCEPTION 'cancellation_price_snapshot_missing' USING ERRCODE = '22023';
+  END IF;
 
   FOR v_mov IN
     SELECT sm.medicine_id, sm.batch_id, ABS(sm.quantity) AS qty
@@ -310,7 +320,7 @@ BEGIN
     v_restocked := v_restocked + v_mov.qty;
   END LOOP;
 
-  SELECT COALESCE(SUM(COALESCE(pi.dispensed_quantity, 0) * COALESCE(pi.unit_price, 0)), 0)::numeric(12,2)
+  SELECT COALESCE(SUM(COALESCE(pi.dispensed_quantity, 0) * pi.unit_price), 0)::numeric(12,2)
     INTO v_credit
     FROM public.prescription_items pi
    WHERE pi.prescription_id = p_prescription_id AND pi.deleted_at IS NULL;
@@ -405,6 +415,9 @@ DECLARE
   v_dispensed_qty numeric := 0;
   v_returned_qty numeric := 0;
   v_unit_price numeric := 0;
+  v_unit_price_min numeric;
+  v_unit_price_max numeric;
+  v_missing_price_count integer := 0;
   v_return_id uuid := gen_random_uuid();
   v_comp_id uuid := NULL;
   v_credit numeric(12,2) := 0;
@@ -485,15 +498,22 @@ IF p_quantity IS NULL OR p_quantity <= 0 THEN
     RAISE EXCEPTION 'return_quantity_exceeds_dispensed' USING ERRCODE = '22023';
   END IF;
 
-  SELECT COALESCE(pi.unit_price, m.selling_price, 0)
-    INTO v_unit_price
-    FROM public.medicines m
-    LEFT JOIN public.prescription_items pi
-      ON pi.prescription_id = p_prescription_id AND pi.medicine_id = m.id AND pi.deleted_at IS NULL
-   WHERE m.id = p_medicine_id
-   LIMIT 1;
+  SELECT MIN(pi.unit_price), MAX(pi.unit_price), COUNT(*) FILTER (WHERE pi.unit_price IS NULL)
+    INTO v_unit_price_min, v_unit_price_max, v_missing_price_count
+    FROM public.prescription_items pi
+   WHERE pi.prescription_id = p_prescription_id
+     AND pi.medicine_id = p_medicine_id
+     AND pi.deleted_at IS NULL
+     AND COALESCE(pi.dispensed_quantity, 0) > 0;
 
-  v_credit := ROUND((p_quantity * COALESCE(v_unit_price, 0))::numeric, 2);
+  IF v_unit_price_min IS NULL OR v_missing_price_count > 0 THEN
+    RAISE EXCEPTION 'return_price_snapshot_missing' USING ERRCODE = '22023';
+  END IF;
+  IF v_unit_price_min IS DISTINCT FROM v_unit_price_max THEN
+    RAISE EXCEPTION 'return_price_snapshot_ambiguous' USING ERRCODE = '22023';
+  END IF;
+  v_unit_price := v_unit_price_min;
+  v_credit := ROUND((p_quantity * v_unit_price)::numeric, 2);
 
   SELECT i.id, COALESCE(i.net_amount, i.total_amount, 0) AS net_amount, COALESCE(i.paid_amount, 0) AS paid_amount
     INTO v_inv
