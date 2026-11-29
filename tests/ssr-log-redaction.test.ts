@@ -96,10 +96,10 @@ test("buildReadinessResponse handles unconfigured, failing, and healthy probes w
   assert.equal(unconfigured.status, 503);
   const unconfiguredBody = (await unconfigured.json()) as {
     status: string;
-    checks: { supabase: string };
+    checks: { supabaseAuth: string };
   };
   assert.equal(unconfiguredBody.status, "not_ready");
-  assert.equal(unconfiguredBody.checks.supabase, "unconfigured");
+  assert.equal(unconfiguredBody.checks.supabaseAuth, "unconfigured");
 
   const failing = await buildReadinessResponse(
     { supabaseUrl: secretUrl, supabaseAnonKey: secretKey, commitSha: "abc1234" },
@@ -109,7 +109,7 @@ test("buildReadinessResponse handles unconfigured, failing, and healthy probes w
   const failingText = await failing.text();
   assert.equal("supabaseUrl" in JSON.parse(failingText), false);
   assert.ok(!failingText.includes(secretKey));
-  assert.equal(JSON.parse(failingText).checks.supabase, "unavailable");
+  assert.equal(JSON.parse(failingText).checks.supabaseAuth, "unavailable");
 
   const healthy = await buildReadinessResponse(
     { supabaseUrl: secretUrl, supabaseAnonKey: secretKey, commitSha: "abc1234" },
@@ -120,5 +120,5 @@ test("buildReadinessResponse handles unconfigured, failing, and healthy probes w
   assert.equal("supabaseUrl" in JSON.parse(healthyText), false);
   assert.ok(!healthyText.includes(secretKey));
   assert.equal(JSON.parse(healthyText).status, "ready");
-  assert.equal(JSON.parse(healthyText).checks.supabase, "ok");
+  assert.equal(JSON.parse(healthyText).checks.supabaseAuth, "ok");
 });

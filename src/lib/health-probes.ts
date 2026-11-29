@@ -4,6 +4,7 @@ export interface HealthProbeEnv {
   commitSha?: string | undefined;
 }
 
+// This probe checks Supabase Auth only; it does not establish PostgREST or database readiness.
 export interface ReadinessCheckResult {
   ok: boolean;
   status: "ok" | "unconfigured" | "unavailable";
@@ -63,7 +64,7 @@ export function buildLivenessResponse(env: HealthProbeEnv = readProcessEnv()): R
   });
 }
 
-export async function checkSupabaseReadiness(
+export async function checkSupabaseAuthReadiness(
   env: HealthProbeEnv = readProcessEnv(),
   probe: DependencyProbe = defaultSupabaseProbe,
   timeoutMs = DEFAULT_TIMEOUT_MS,
@@ -82,13 +83,13 @@ export async function buildReadinessResponse(
   probe: DependencyProbe = defaultSupabaseProbe,
   timeoutMs = DEFAULT_TIMEOUT_MS,
 ): Promise<Response> {
-  const supabaseCheck = await checkSupabaseReadiness(env, probe, timeoutMs);
-  const ready = supabaseCheck.ok;
+  const authCheck = await checkSupabaseAuthReadiness(env, probe, timeoutMs);
+  const ready = authCheck.ok;
   const body = {
     status: ready ? "ready" : "not_ready",
     service: "roshan-health-hub",
     checks: {
-      supabase: supabaseCheck.status,
+      supabaseAuth: authCheck.status,
     },
     commitSha: env.commitSha ?? "unknown",
     timestamp: new Date().toISOString(),
