@@ -1,7 +1,7 @@
 # Roshan Health Hub — Live Project State
 
 **Snapshot date:** 2026-11-29  
-**Main HEAD:** `73d7dc417d6713dab1f7482d1279bbfb8e60ed0e`  
+**Main HEAD at this reconciliation:** `87480231434531c95688db474d7ffea358baaf98` (PR #309, documentation-only). The last application/SQL/test mainline is `73d7dc417d6713dab1f7482d1279bbfb8e60ed0e`.  
 **Production application commit:** `db319c84da6cb3df9a878cce8814f08bd987cda6`  
 **Evidence:** live GitHub PR/workflow/branch-protection reads; Vercel deployment metadata and public health-route checks; read-only Supabase migration, catalog, ACL and advisor queries; one authorized QA-only Phase 61D migration.
 
@@ -86,7 +86,7 @@ The live Production Security Advisor reports five lint categories; they are not 
 
 ## Merged and superseded work
 
-- Merged: #250, #298, #299, #302, #303, #304, #305, #306 and #307.
+- Merged: #250, #298, #299, #302, #303, #304, #305, #306, #307, #308 and #309. #308/#309 are documentation-only.
 - #305: Phase 55B ACL correction + Phase 61 QA source-parity tests; 9/9 exact-head workflows passed. No hosted migration was performed by the merge.
 - #306: liveness and explicitly Auth-only readiness endpoints; deployed to Production and checked live. No telemetry egress or database change.
 - #307: Phase 61D index migration + full-row no-side-effect and canonical replay coverage; 5/5 exact-head workflows passed; Phase 61D then applied to QA only.

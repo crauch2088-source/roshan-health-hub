@@ -1,6 +1,6 @@
 # Roshan Health Hub — Task Registry
 
-**Last reconciled:** 2026-11-29 against `main` `73d7dc417d6713dab1f7482d1279bbfb8e60ed0e`, live PR/issue inventory, Vercel Production and Supabase QA/Production ledgers.
+**Last reconciled:** 2026-11-29 against `main` `87480231434531c95688db474d7ffea358baaf98` (PR #309 docs-only), live PR/issue inventory, Vercel Production and Supabase QA/Production ledgers.
 
 ## P0 — Production security and recovery gates
 
@@ -39,7 +39,7 @@
 - PR #305 — Phase 55B private-helper ACL correction + Phase 61 QA source-parity test; 9/9 exact-head workflows passed. No hosted DB migration from the merge.
 - PR #306 — liveness and explicitly Supabase-Auth-only readiness endpoints; deployed to Production and live-tested. No telemetry egress or database change.
 - PR #307 — Phase 61D FK indexes, catalog assertions, full-row correction no-side-effect snapshots, Phase 57/57B guards and canonical Phase 49/50/61/61B/61C/61D replay; 5/5 exact-head workflows passed. Phase 61D applied to QA as `20261129102050`; QA unindexed-FK advisor findings now zero.
-- Earlier merged: #250, #298, #299, #302, #303 and #304.
+- Earlier merged: #250, #298, #299, #302, #303, #304, #308 and #309 (documentation-only).
 
 ## Closed/superseded PRs
 
