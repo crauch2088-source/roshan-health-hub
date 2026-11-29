@@ -144,7 +144,7 @@ function PharmacyPageInner() {
       successMessage: t("dispensed"),
     },
   );
-const [cancelRequestIds, setCancelRequestIds] = useState<Record<string, string>>({});
+  const [cancelRequestIds, setCancelRequestIds] = useState<Record<string, string>>({});
   const [returnRequestIds, setReturnRequestIds] = useState<Record<string, string>>({});
   const [cancelReasons, setCancelReasons] = useState<Record<string, string>>({});
   const [returnForms, setReturnForms] = useState<
@@ -162,23 +162,27 @@ const [cancelRequestIds, setCancelRequestIds] = useState<Record<string, string>>
   const [quarantineForms, setQuarantineForms] = useState<
     Record<string, { disposition: QuarantineDisposition; notes: string }>
   >({});
-  const inventoryBatches = useRows(["pharmacy-batches"], () =>
-    supabase
-      .from("pharmacy_inventory")
-      .select("id, medicine_id, batch_number, expiry_date, quantity, medicines(id, name)")
-      .order("expiry_date", { ascending: true })
-      .limit(200),
+  const inventoryBatches = useRows(
+    ["pharmacy-batches"],
+    () =>
+      supabase
+        .from("pharmacy_inventory")
+        .select("id, medicine_id, batch_number, expiry_date, quantity, medicines(id, name)")
+        .order("expiry_date", { ascending: true })
+        .limit(200),
     { keepPrevious: true },
   );
-  const quarantineQueue = useRows(["pharmacy-quarantine"], () =>
-    supabase
-      .from("pharmacy_return_quarantine")
-      .select(
-        "id, return_id, medicine_id, batch_id, quantity, condition, status, disposition, notes, created_at, medicines(id, name)",
-      )
-      .eq("status", "quarantined")
-      .order("created_at", { ascending: false })
-      .limit(100),
+  const quarantineQueue = useRows(
+    ["pharmacy-quarantine"],
+    () =>
+      supabase
+        .from("pharmacy_return_quarantine")
+        .select(
+          "id, return_id, medicine_id, batch_id, quantity, condition, status, disposition, notes, created_at, medicines(id, name)",
+        )
+        .eq("status", "quarantined")
+        .order("created_at", { ascending: false })
+        .limit(100),
     { refetchInterval: 20000, keepPrevious: true },
   );
   const PHASE62_INVALIDATE: string[][] = [
@@ -189,23 +193,24 @@ const [cancelRequestIds, setCancelRequestIds] = useState<Record<string, string>>
     ["pharmacy-batches"],
     ["invoices"],
     ["consultation-invoice"],
-];
+  ];
   const confirmHandover = useSave<string>(
     async (prescriptionId) => {
       if (!canDispense) throw new Error("Not authorized");
       return confirmPharmacyHandover(prescriptionId);
     },
     {
-    invalidate: PHASE62_INVALIDATE,
-    successMessage: lang === "ar" ? "تم تأكيد تسليم الوصفة" : "Handover confirmed" });
+      invalidate: PHASE62_INVALIDATE,
+      successMessage: lang === "ar" ? "تم تأكيد تسليم الوصفة" : "Handover confirmed",
+    },
+  );
   const cancelBeforeHandover = useSave<{
     prescriptionId: string;
     reason: string;
   }>(
     async ({ prescriptionId, reason }) => {
       if (!canDispense) throw new Error("Not authorized");
-      const idempotencyKey =
-        cancelRequestIds[prescriptionId] ?? crypto.randomUUID();
+      const idempotencyKey = cancelRequestIds[prescriptionId] ?? crypto.randomUUID();
       setCancelRequestIds((prev) =>
         prev[prescriptionId] === idempotencyKey
           ? prev
@@ -228,12 +233,10 @@ const [cancelRequestIds, setCancelRequestIds] = useState<Record<string, string>>
       });
       return result;
     },
-    { 
+    {
       invalidate: PHASE62_INVALIDATE,
       successMessage:
-        lang === "ar"
-          ? "تم إلغاء الصرف قبل التسليم"
-          : "Dispense cancelled before handover",
+        lang === "ar" ? "تم إلغاء الصرف قبل التسليم" : "Dispense cancelled before handover",
     },
   );
   const postHandoverReturn = useSave<{
@@ -244,17 +247,9 @@ const [cancelRequestIds, setCancelRequestIds] = useState<Record<string, string>>
     condition: ReturnCondition;
     reason: string;
   }>(
-    async ({
-      prescriptionId,
-      medicineId,
-      batchId,
-      quantity,
-      condition,
-      reason,
-    }) => {
+    async ({ prescriptionId, medicineId, batchId, quantity, condition, reason }) => {
       if (!canDispense) throw new Error("Not authorized");
-      const idempotencyKey =
-        returnRequestIds[prescriptionId] ?? crypto.randomUUID();
+      const idempotencyKey = returnRequestIds[prescriptionId] ?? crypto.randomUUID();
       setReturnRequestIds((prev) =>
         prev[prescriptionId] === idempotencyKey
           ? prev
@@ -281,12 +276,10 @@ const [cancelRequestIds, setCancelRequestIds] = useState<Record<string, string>>
       });
       return result;
     },
-    { 
+    {
       invalidate: PHASE62_INVALIDATE,
       successMessage:
-        lang === "ar"
-          ? "تم تسجيل مرتجع ما بعد التسليم"
-          : "Post-handover return recorded",
+        lang === "ar" ? "تم تسجيل مرتجع ما بعد التسليم" : "Post-handover return recorded",
     },
   );
   const resolveQuarantine = useSave<{
@@ -308,15 +301,16 @@ const [cancelRequestIds, setCancelRequestIds] = useState<Record<string, string>>
       });
       return result;
     },
-    { 
+    {
       invalidate: PHASE62_INVALIDATE,
-      successMessage:
-        lang === "ar"
-          ? "تم حسم الحجر الدوائي"
-          : "Quarantine disposition resolved",
+      successMessage: lang === "ar" ? "تم حسم الحجر الدوائي" : "Quarantine disposition resolved",
     },
   );
-  const isPhase62Pending = confirmHandover.isPending || cancelBeforeHandover.isPending || postHandoverReturn.isPending || resolveQuarantine.isPending;
+  const isPhase62Pending =
+    confirmHandover.isPending ||
+    cancelBeforeHandover.isPending ||
+    postHandoverReturn.isPending ||
+    resolveQuarantine.isPending;
 
   const realtimeBranchId =
     s(((list.data ?? []) as Row[])[0] as Row | undefined, "branch_id") || null;
@@ -646,211 +640,229 @@ const [cancelRequestIds, setCancelRequestIds] = useState<Record<string, string>>
                       </Table>
                     </div>
                   ) : null}
-              {s(p, "status") === "dispensed" ? (
-                <div className="mt-3 space-y-3 border-t border-border/60 pt-3">
-                  {!s(p, "handed_over_at") ? (
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Button
-                        size="sm"
-                        disabled={!canDispense || isPhase62Pending}
-                        onClick={() => confirmHandover.mutate(s(p, "id"))}
-                      >
-                        {lang === "ar"
-                          ? "\u062a\u0623\u0643\u064a\u062f \u0627\u0644\u062a\u0633\u0644\u064a\u0645"
-                          : "Confirm Handover"}
-                      </Button>
-                      <input
-                        type="text"
-                        className="min-w-[200px] flex-1 rounded-md border border-input bg-background px-2.5 py-1 text-xs"
-                        placeholder={
-                          lang === "ar"
-                            ? "\u0633\u0628\u0628 \u0627\u0644\u0625\u0644\u063a\u0627\u0621"
-                            : "Cancellation reason"
-                        }
-                        value={cancelReasons[s(p, "id")] ?? ""}
-                        disabled={!canDispense || isPhase62Pending}
-                        onChange={(e) =>
-                          setCancelReasons((prev) => ({
-                            ...prev,
-                            [s(p, "id")]: e.target.value,
-                          }))
-                        }
-                      />
-                      <Button
-                        size="sm"
-                        variant="destructive"
-                        disabled={
-                          !canDispense ||
-                          isPhase62Pending ||
-                          !(cancelReasons[s(p, "id")] ?? "").trim()
-                        }
-                        onClick={() =>
-                          cancelBeforeHandover.mutate({
-                            prescriptionId: s(p, "id"),
-                            reason: (cancelReasons[s(p, "id")] ?? "").trim(),
-                          })
-                        }
-                      >
-                        {lang === "ar"
-                          ? "\u0625\u0644\u063a\u0627\u0621 \u0642\u0628\u0644 \u0627\u0644\u062a\u0633\u0644\u064a\u0645"
-                          : "Cancel Before Handover"}
-                      </Button>
-                    </div>
-                  ) : (() => {
-                    const rf = returnForms[s(p, "id")] ?? {
-                      medicineId: s(items[0] ?? {}, "medicine_id"),
-                      batchId: "",
-                      quantity: "1",
-                      condition: "unopened_intact" as ReturnCondition,
-                      reason: "",
-                    };
-                    const matchingBatches = !rf.medicineId ? [] : (inventoryBatches.data ?? []).filter(
-                      (b) => !rf.medicineId || s(b, "medicine_id") === rf.medicineId,
-                    );
-                    return (
-                      <div className="space-y-2">
-                        <div className="text-xs text-muted-foreground">
-                          {lang === "ar"
-                            ? `\u062a\u0645 \u0627\u0644\u062a\u0633\u0644\u064a\u0645: ${formatDateTime(s(p, "handed_over_at"))}`
-                            : `Handed over: ${formatDateTime(s(p, "handed_over_at"))}`}
-                        </div>
-                        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-                          <Select
-                            value={rf.medicineId}
+                  {s(p, "status") === "dispensed" ? (
+                    <div className="mt-3 space-y-3 border-t border-border/60 pt-3">
+                      {!s(p, "handed_over_at") ? (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Button
+                            size="sm"
                             disabled={!canDispense || isPhase62Pending}
-                            onValueChange={(v) =>
-                              setReturnForms((prev) => ({
-                                ...prev,
-                                [s(p, "id")]: { ...rf, medicineId: v, batchId: "" },
-                              }))
-                            }
+                            onClick={() => confirmHandover.mutate(s(p, "id"))}
                           >
-                            <SelectTrigger>
-                              <SelectValue
-                                placeholder={lang === "ar" ? "\u0627\u0644\u062f\u0648\u0627\u0621" : "Medicine"}
-                              />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {items
-                                .filter((it) => s(it, "medicine_id"))
-                                .map((it) => (
-                                  <SelectItem key={s(it, "id")} value={s(it, "medicine_id")}>
-                                    {s(rel(it, "medicines"), "name") || s(it, "medicine_id")}
-                                  </SelectItem>
-                                ))}
-                            </SelectContent>
-                          </Select>
-                          <Select
-                            value={rf.batchId}
-                            disabled={!canDispense || isPhase62Pending || !rf.medicineId}
-                            onValueChange={(v) =>
-                              setReturnForms((prev) => ({
-                                ...prev,
-                                [s(p, "id")]: { ...rf, batchId: v },
-                              }))
-                            }
-                          >
-                            <SelectTrigger>
-                              <SelectValue
-                                placeholder={lang === "ar" ? "\u0627\u0644\u062a\u0634\u063a\u064a\u0644\u0629" : "Batch"}
-                              />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {matchingBatches.map((b) => (
-                                <SelectItem key={s(b, "id")} value={s(b, "id")}>
-                                  {`${s(b, "batch_number") || s(b, "id")} (${s(b, "expiry_date") || "-"})`}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <input
-                            type="number"
-                            min={1}
-                            className="rounded-md border border-input bg-background px-2.5 py-1 text-xs"
-                            placeholder={lang === "ar" ? "\u0627\u0644\u0643\u0645\u064a\u0629" : "Qty"}
-                            value={rf.quantity}
-                            disabled={!canDispense || isPhase62Pending}
-                            onChange={(e) =>
-                              setReturnForms((prev) => ({
-                                ...prev,
-                                [s(p, "id")]: { ...rf, quantity: e.target.value },
-                              }))
-                            }
-                          />
-                          <Select
-                            value={rf.condition}
-                            disabled={!canDispense || isPhase62Pending}
-                            onValueChange={(v) =>
-                              setReturnForms((prev) => ({
-                                ...prev,
-                                [s(p, "id")]: { ...rf, condition: v as ReturnCondition },
-                              }))
-                            }
-                          >
-                            <SelectTrigger>
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {RETURN_CONDITIONS.map((c) => (
-                                <SelectItem key={c} value={c}>
-                                  {c}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                            {lang === "ar"
+                              ? "\u062a\u0623\u0643\u064a\u062f \u0627\u0644\u062a\u0633\u0644\u064a\u0645"
+                              : "Confirm Handover"}
+                          </Button>
                           <input
                             type="text"
-                            className="rounded-md border border-input bg-background px-2.5 py-1 text-xs"
-                            placeholder={lang === "ar" ? "\u0633\u0628\u0628 \u0627\u0644\u0645\u0631\u062a\u062c\u0639" : "Return reason"}
-                            value={rf.reason}
+                            className="min-w-[200px] flex-1 rounded-md border border-input bg-background px-2.5 py-1 text-xs"
+                            placeholder={
+                              lang === "ar"
+                                ? "\u0633\u0628\u0628 \u0627\u0644\u0625\u0644\u063a\u0627\u0621"
+                                : "Cancellation reason"
+                            }
+                            value={cancelReasons[s(p, "id")] ?? ""}
                             disabled={!canDispense || isPhase62Pending}
                             onChange={(e) =>
-                              setReturnForms((prev) => ({
+                              setCancelReasons((prev) => ({
                                 ...prev,
-                                [s(p, "id")]: { ...rf, reason: e.target.value },
+                                [s(p, "id")]: e.target.value,
                               }))
                             }
                           />
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            disabled={
+                              !canDispense ||
+                              isPhase62Pending ||
+                              !(cancelReasons[s(p, "id")] ?? "").trim()
+                            }
+                            onClick={() =>
+                              cancelBeforeHandover.mutate({
+                                prescriptionId: s(p, "id"),
+                                reason: (cancelReasons[s(p, "id")] ?? "").trim(),
+                              })
+                            }
+                          >
+                            {lang === "ar"
+                              ? "\u0625\u0644\u063a\u0627\u0621 \u0642\u0628\u0644 \u0627\u0644\u062a\u0633\u0644\u064a\u0645"
+                              : "Cancel Before Handover"}
+                          </Button>
                         </div>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={
-                            !canDispense ||
-                            isPhase62Pending ||
-                            !rf.medicineId ||
-                            !rf.batchId ||
-                            !(Number(rf.quantity) > 0) ||
-                            !rf.reason.trim()
-                          }
-                          onClick={() =>
-                            postHandoverReturn.mutate({
-                              prescriptionId: s(p, "id"),
-                              medicineId: rf.medicineId,
-                              batchId: rf.batchId,
-                              quantity: Number(rf.quantity),
-                              condition: rf.condition,
-                              reason: rf.reason.trim(),
-                            })
-                          }
-                        >
-                          {lang === "ar" ? "\u062a\u0633\u062c\u064a\u0644 \u0645\u0631\u062a\u062c\u0639" : "Record Post-Handover Return"}
-                        </Button>
-                      </div>
-                    );
-                  })()}
-                </div>
-              ) : null}
-                  
+                      ) : (
+                        (() => {
+                          const rf = returnForms[s(p, "id")] ?? {
+                            medicineId: s(items[0] ?? {}, "medicine_id"),
+                            batchId: "",
+                            quantity: "1",
+                            condition: "unopened_intact" as ReturnCondition,
+                            reason: "",
+                          };
+                          const matchingBatches = !rf.medicineId
+                            ? []
+                            : (inventoryBatches.data ?? []).filter(
+                                (b) => !rf.medicineId || s(b, "medicine_id") === rf.medicineId,
+                              );
+                          return (
+                            <div className="space-y-2">
+                              <div className="text-xs text-muted-foreground">
+                                {lang === "ar"
+                                  ? `\u062a\u0645 \u0627\u0644\u062a\u0633\u0644\u064a\u0645: ${formatDateTime(s(p, "handed_over_at"))}`
+                                  : `Handed over: ${formatDateTime(s(p, "handed_over_at"))}`}
+                              </div>
+                              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+                                <Select
+                                  value={rf.medicineId}
+                                  disabled={!canDispense || isPhase62Pending}
+                                  onValueChange={(v) =>
+                                    setReturnForms((prev) => ({
+                                      ...prev,
+                                      [s(p, "id")]: { ...rf, medicineId: v, batchId: "" },
+                                    }))
+                                  }
+                                >
+                                  <SelectTrigger>
+                                    <SelectValue
+                                      placeholder={
+                                        lang === "ar"
+                                          ? "\u0627\u0644\u062f\u0648\u0627\u0621"
+                                          : "Medicine"
+                                      }
+                                    />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {items
+                                      .filter((it) => s(it, "medicine_id"))
+                                      .map((it) => (
+                                        <SelectItem key={s(it, "id")} value={s(it, "medicine_id")}>
+                                          {s(rel(it, "medicines"), "name") || s(it, "medicine_id")}
+                                        </SelectItem>
+                                      ))}
+                                  </SelectContent>
+                                </Select>
+                                <Select
+                                  value={rf.batchId}
+                                  disabled={!canDispense || isPhase62Pending || !rf.medicineId}
+                                  onValueChange={(v) =>
+                                    setReturnForms((prev) => ({
+                                      ...prev,
+                                      [s(p, "id")]: { ...rf, batchId: v },
+                                    }))
+                                  }
+                                >
+                                  <SelectTrigger>
+                                    <SelectValue
+                                      placeholder={
+                                        lang === "ar"
+                                          ? "\u0627\u0644\u062a\u0634\u063a\u064a\u0644\u0629"
+                                          : "Batch"
+                                      }
+                                    />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {matchingBatches.map((b) => (
+                                      <SelectItem key={s(b, "id")} value={s(b, "id")}>
+                                        {`${s(b, "batch_number") || s(b, "id")} (${s(b, "expiry_date") || "-"})`}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                                <input
+                                  type="number"
+                                  min={1}
+                                  className="rounded-md border border-input bg-background px-2.5 py-1 text-xs"
+                                  placeholder={
+                                    lang === "ar" ? "\u0627\u0644\u0643\u0645\u064a\u0629" : "Qty"
+                                  }
+                                  value={rf.quantity}
+                                  disabled={!canDispense || isPhase62Pending}
+                                  onChange={(e) =>
+                                    setReturnForms((prev) => ({
+                                      ...prev,
+                                      [s(p, "id")]: { ...rf, quantity: e.target.value },
+                                    }))
+                                  }
+                                />
+                                <Select
+                                  value={rf.condition}
+                                  disabled={!canDispense || isPhase62Pending}
+                                  onValueChange={(v) =>
+                                    setReturnForms((prev) => ({
+                                      ...prev,
+                                      [s(p, "id")]: { ...rf, condition: v as ReturnCondition },
+                                    }))
+                                  }
+                                >
+                                  <SelectTrigger>
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {RETURN_CONDITIONS.map((c) => (
+                                      <SelectItem key={c} value={c}>
+                                        {c}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                                <input
+                                  type="text"
+                                  className="rounded-md border border-input bg-background px-2.5 py-1 text-xs"
+                                  placeholder={
+                                    lang === "ar"
+                                      ? "\u0633\u0628\u0628 \u0627\u0644\u0645\u0631\u062a\u062c\u0639"
+                                      : "Return reason"
+                                  }
+                                  value={rf.reason}
+                                  disabled={!canDispense || isPhase62Pending}
+                                  onChange={(e) =>
+                                    setReturnForms((prev) => ({
+                                      ...prev,
+                                      [s(p, "id")]: { ...rf, reason: e.target.value },
+                                    }))
+                                  }
+                                />
+                              </div>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                disabled={
+                                  !canDispense ||
+                                  isPhase62Pending ||
+                                  !rf.medicineId ||
+                                  !rf.batchId ||
+                                  !(Number(rf.quantity) > 0) ||
+                                  !rf.reason.trim()
+                                }
+                                onClick={() =>
+                                  postHandoverReturn.mutate({
+                                    prescriptionId: s(p, "id"),
+                                    medicineId: rf.medicineId,
+                                    batchId: rf.batchId,
+                                    quantity: Number(rf.quantity),
+                                    condition: rf.condition,
+                                    reason: rf.reason.trim(),
+                                  })
+                                }
+                              >
+                                {lang === "ar"
+                                  ? "\u062a\u0633\u062c\u064a\u0644 \u0645\u0631\u062a\u062c\u0639"
+                                  : "Record Post-Handover Return"}
+                              </Button>
+                            </div>
+                          );
+                        })()
+                      )}
+                    </div>
+                  ) : null}
                 </div>
               </DataPanel>
             );
           })}
         </div>
-      )
-      }
+      )}
 
-                    <DataPanel title={lang === "ar" ? "قائمة الحجر الصحي للمرتجعات" : "Return Quarantine Queue"}>
+      <DataPanel title={lang === "ar" ? "قائمة الحجر الصحي للمرتجعات" : "Return Quarantine Queue"}>
         {quarantineQueue.error ? (
           <ErrorBox error={quarantineQueue.error} />
         ) : quarantineQueue.isLoading ? (
@@ -858,7 +870,11 @@ const [cancelRequestIds, setCancelRequestIds] = useState<Record<string, string>>
         ) : (quarantineQueue.data ?? []).length === 0 ? (
           <Empty
             title={lang === "ar" ? "لا توجد عناصر في الحجر الصحي" : "No quarantined returns"}
-            description={lang === "ar" ? "ستظهر المرتجعات المحجوزة هنا للمراجعة والبت فيها." : "Quarantined returned items will appear here for disposition review."}
+            description={
+              lang === "ar"
+                ? "ستظهر المرتجعات المحجوزة هنا للمراجعة والبت فيها."
+                : "Quarantined returned items will appear here for disposition review."
+            }
           />
         ) : (
           <div className="divide-y divide-border">
@@ -887,7 +903,9 @@ const [cancelRequestIds, setCancelRequestIds] = useState<Record<string, string>>
                         {s(rel(q, "medicines"), "name") || s(q, "medicine_id")}
                       </span>
                       <span className="inline-flex items-center rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
-                        {lang === "ar" ? `الكمية: ${n(q, "quantity")}` : `Qty: \${n(q, "quantity")}`}
+                        {lang === "ar"
+                          ? `الكمية: ${n(q, "quantity")}`
+                          : `Qty: \${n(q, "quantity")}`}
                       </span>
                       <span className="inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium">
                         {cond}
@@ -895,7 +913,9 @@ const [cancelRequestIds, setCancelRequestIds] = useState<Record<string, string>>
                       <StatusBadge status={s(q, "status")} />
                     </div>
                     <div className="text-xs text-muted-foreground">
-                      {lang === "ar" ? `تاريخ الحجر: ${formatDateTime(s(q, "created_at"))}` : `Quarantined: \${formatDateTime(s(q, "created_at"))}`}
+                      {lang === "ar"
+                        ? `تاريخ الحجر: ${formatDateTime(s(q, "created_at"))}`
+                        : `Quarantined: \${formatDateTime(s(q, "created_at"))}`}
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -969,10 +989,9 @@ const [cancelRequestIds, setCancelRequestIds] = useState<Record<string, string>>
                 </div>
               );
             })}
-        </div>
+          </div>
         )}
       </DataPanel>
-      
     </div>
   );
 }
