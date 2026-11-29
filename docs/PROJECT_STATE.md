@@ -30,7 +30,7 @@ The migration counts are environment-specific and must not be reconciled by repl
 
 - QA has the Phase 55, 55B, 57, 57B, 61, 61B and 61C work recorded in its live migration history. Phase 62 and Phase 63 are candidate-only and are not applied to QA or Production.
 - Production does **not** have the Phase 55/55B, 57/57B, 61/61B or 61C chain. Its invoice-linked dispense functions still lack the canonical pharmacist role boundary.
-- Production `private` schema grants USAGE to `authenticated`. `private.app_has_claim_branch` and `private.sync_user_role_text` have default/PUBLIC EXECUTE ACLs; `authenticated` can execute them. `anon` lacks `private` schema USAGE. QA has explicit owner-only ACLs for the corresponding private helpers.
+- Production `private` schema grants USAGE to `authenticated`. Both `private.app_has_claim_branch` and trigger-only `private.sync_user_role_text` have default/PUBLIC EXECUTE ACLs. Because the schema is reachable, `authenticated` can directly invoke `app_has_claim_branch`; `sync_user_role_text` is a trigger function and is not directly callable as an ordinary function, but its ACL is still broader than required. `anon` lacks `private` schema USAGE. QA has explicit owner-only ACLs for the corresponding private helpers.
 - Production `public.fn_dispense_prescription_with_invoice` and `public.atomic_pharmacy_dispense` remain executable by `authenticated` and `authenticator`; QA grants the active public entry points to `authenticated` only.
 - PR #300 is the forward-only Phase 55B ACL/policy correction. Its exact-head CI is green, and Phase 55B is already recorded in QA as the latest migration. Production remains unchanged until the full release gates pass.
 
