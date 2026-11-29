@@ -1,76 +1,94 @@
-# Roshan Health Hub — Project State Snapshot
+# Roshan Health Hub — Live Project State
 
 **Snapshot date:** 2026-11-29  
-**Repository:** `crauch2088-source/roshan-health-hub`  
-**Evidence sources:** GitHub branch/PR/workflow APIs, Vercel Production deployment metadata, and read-only Supabase catalog/ACL/migration queries. This snapshot supersedes the 2026-11-25 state in this file.
+**Main HEAD:** `73d7dc417d6713dab1f7482d1279bbfb8e60ed0e`  
+**Production application commit:** `db319c84da6cb3df9a878cce8814f08bd987cda6`  
+**Evidence:** live GitHub PR/workflow/branch-protection reads; Vercel deployment metadata and public health-route checks; read-only Supabase migration, catalog, ACL and advisor queries; one authorized QA-only Phase 61D migration.
 
-## Executive state
+## Current disposition
 
-- Main at this snapshot: `7c2cfee0dbd55ae1333c5af8cc1598294ecdfe06` (documentation-only PR #303 merge). The last application-code baseline is `50c24eab`, which merged PR #250; `40b1b216` is the CI-only PR #298 merge and `d4acad9e` is the docs-only PR #302 merge.
-- Vercel Production: **READY / PROMOTED** from `50c24eab`. Later main commits `40b1b216` (CI-only PR #298), `d4acad9e` (docs-only PR #302) and `7c2cfee0` (docs-only PR #303) were skipped by the ignored-build step; Production remains on `50c24eab`.
-- GitHub `main` protection: **disabled** (`protected=false`; required status checks are off). Issue #253 remains open and requires owner-level repository settings.
-- Open implementation/review pull requests: **19** (documentation-only PRs excluded). Open issues: **4** (#199, #217, #218, #253).
-- PR #250, PR #298, PR #299, PR #302 and PR #303 are merged. PR #260 is closed unmerged and superseded by PR #300.
-- No Supabase mutation, Production migration, deployment promotion, or production-data write was performed during this review campaign.
+- The application is deployed and serving. Vercel Production is **READY / PROMOTED** from `db319c84` (PR #306). `GET /api/health` returned `alive`; `GET /api/ready` returned `ready` with `checks.supabaseAuth=ok`. The latter checks **Supabase Auth only**, not PostgREST or database readiness.
+- `main` is protected against direct pushes, force pushes and deletion; PRs are required; linear history and conversation resolution are enforced; stale approvals are dismissed. Admin enforcement is enabled. There are **zero required approvals and no required status-check contexts** because the repository has one owner and docs-only PRs do not consistently trigger the same CI contexts. Issue #253 remains partially open.
+- PR #305 merged the Phase 55B ACL correction and Phase 61 QA-source parity tests. PR #306 merged liveness/Auth-readiness endpoints. PR #307 merged Phase 61D indexes and stronger PostgreSQL 17 correction/no-side-effect coverage.
+- Phase 61D was applied to **QA only** as migration `20261129102050 / phase61d_correction_workflow_fk_indexes`. All seven previously unindexed correction-workflow FK columns now have valid indexes; QA Performance Advisor reports zero unindexed-FK findings. Both correction tables have zero live rows; no patient/business data was changed.
+- No Production DDL, DML, ACL/RLS migration or business-data write was performed. Production still does not contain the Phase 55/55B, 57/57B or Phase 61/61B/61C/61D chain; it does not yet contain the correction workflow tables.
 
-## Hosted database state — read-only
+## Live database state
 
 | Measure | Production | QA |
 |---|---:|---:|
-| Project ref | `jewzonxplxhogqrnhosl` | `hopfohcnrtbiqjkgeukz` |
 | PostgreSQL | 17.6 | 17.11 |
-| Migration rows | 129 | 32 |
-| Latest migration | `20261102232941` | `20261125225912` |
-| Public base tables | 56 | 58 |
-| Public tables with RLS | 56/56 | 58/58 |
+| Migration records | 129 | 33 |
+| Latest migration | `20261102232941` | `20261129102050` |
+| Phase 55B | Not applied | `20261125225912` |
+| Phase 57 / 57B | Not applied | `20261104065852` / `20261111215510` |
+| Phase 61 / 61B / 61C | Not applied | `20261111223309` / `20261113232719` / `20261125220954` |
+| Phase 61D indexes | No correction tables | `20261129102050` applied |
 
-The migration counts are environment-specific and must not be reconciled by replaying the entire QA history into Production. No migration ledger rows may be edited to manufacture parity.
+QA also has the Phase 55 clinical-parent guard (`20261103155227`). Phase 62 and Phase 63 remain candidate-only. The migration ledgers are environment-specific; do not replay QA history wholesale into Production or edit ledger rows to manufacture parity.
 
-### Security and pharmacy ACL findings
+### Production security blockers
 
-- QA has the Phase 55, 55B, 57, 57B, 61, 61B and 61C work recorded in its live migration history. Phase 62 and Phase 63 are candidate-only and are not applied to QA or Production.
-- Production does **not** have the Phase 55/55B, 57/57B, 61/61B or 61C chain. Its invoice-linked dispense functions still lack the canonical pharmacist role boundary.
-- Production `private` schema grants USAGE to `authenticated`. Both `private.app_has_claim_branch` and trigger-only `private.sync_user_role_text` have default/PUBLIC EXECUTE ACLs. Because the schema is reachable, `authenticated` can directly invoke `app_has_claim_branch`; `sync_user_role_text` is a trigger function and is not directly callable as an ordinary function, but its ACL is still broader than required. `anon` lacks `private` schema USAGE. QA has explicit owner-only ACLs for the corresponding private helpers.
-- Production `public.fn_dispense_prescription_with_invoice` and `public.atomic_pharmacy_dispense` remain executable by `authenticated` and `authenticator`; QA grants the active public entry points to `authenticated` only.
-- PR #300 is the forward-only Phase 55B ACL/policy correction. Its exact-head CI is green, and Phase 55B is already recorded in QA as the latest migration. Production remains unchanged until the full release gates pass.
+- `authenticated` has `USAGE` on `private`. `private.app_has_claim_branch(uuid)` and trigger-only `private.sync_user_role_text()` retain default/PUBLIC EXECUTE ACLs. Because the schema is reachable, authenticated can directly invoke `app_has_claim_branch`; `sync_user_role_text` is not directly callable as an ordinary function but still has an unnecessarily broad ACL. `anon` lacks private-schema USAGE.
+- `public.fn_dispense_prescription_with_invoice` and `public.atomic_pharmacy_dispense` remain executable by `authenticated` and `authenticator`; QA's hardened public entry points are limited to authenticated and require the canonical pharmacist boundary.
+- Production does not have the Phase 55/55B ACL repair or Phase 57 → 57B → 61 → 61B → 61C dispensing chain. Production migration ordering, source/ledger provenance, independent security review, fresh backup/restore and post-change read-back remain stop-ship gates.
 
-### Migration provenance
+### QA improvements verified
 
-- PR #301 restores the Phase 61 source to the SQL actually applied in QA and adds a literal-aware SQL lexical normalizer. Six source/payload hashes (Phase 55, 57, 57B, 61, 61B and 61C) now match the read-only QA migration statements. Its exact-head CI is green; the PR is still open pending independent review.
-- Phase 61C is present in `main` through merged PR #250 and is recorded in QA at `20261125220954`; it is not applied to Production.
-- The production rollout must follow the verified migration dependency chain and live manifest, not a guessed chronological replay. Phase 55/55B ACL repair and Phase 57 → 57B → 61 → 61B → 61C dispense prerequisites must be reconciled as one controlled plan before any Production DDL.
+- Phase 55B is applied and the corresponding private helpers have owner-only ACLs in QA.
+- Phase 61 source parity is checked against QA-applied statement hashes for the tracked migration subset; this is not proof of Production parity.
+- Phase 61D added indexes for `replacement_prescription_id`, `corrected_item_id`, `patient_id`, `requested_by`, `resolved_by`, `visit_id` and correction-event `actor_id`. Read-only catalog verification confirms all are valid/ready; the advisor's unindexed-FK finding count fell from seven to zero.
+- PR #307's disposable PostgreSQL 17 workflow replays Phase 49/50 prerequisites, Phase 57/57B guards, Phase 61/61B/61C and Phase 61D; verifies 61C/61D idempotence; tests full-row no-side-effect snapshots across medicines, inventory, stock movements, invoices, invoice items, payments and cashbox; and exercises concurrent correction and dispense races. All five exact-head workflows passed.
 
-## Current implementation PRs
+## Backup and disaster recovery
 
-| PR | Current state | Exact head / evidence | Remaining gate |
-|---|---|---|---|
-| #250 | Merged to main on 2026-11-25 | Merge commit `50c24eab`; PostgreSQL 17, atomicity and role-guard workflows passed | Production migration chain, independent review and pharmacist acceptance |
-| #300 | Open, non-Draft | `af26d4b0`; 6/6 workflows passed; redundant Phase 55B replay removed while explicit idempotence replay remains | Independent SQL/security review; Production ACL remains open |
-| #301 | Open, non-Draft | `93233d87`; 8/8 workflows passed; local Node parity test 3/3; six QA source hashes match | Independent SQL/source-provenance review |
-| #293 | Open, Draft | `dc7e101a`; 8/8 workflows passed, including Phase 62 PostgreSQL 17 integration and two-session concurrency | Independent SQL/security review and authenticated pharmacist QA acceptance |
-| #294 | Open, Draft; old base | `88417c6d`; configured workflows passed, including PostgreSQL 17 inventory ledger and two-session concurrency tests | Sync with current main, deterministic lock-barrier strengthening, historical stock-ledger baseline and independent review |
-| #296 | Open, Draft; stale base/conflict | `e8e1c961`; exact-head 8/8 workflows passed; QA-only operational fixes | Reconcile against current main, resolve mergeability, integrated QA acceptance |
-| #297 | Open, Draft | `3f224e25`; DR evidence workflow passed | Full DR policy/rehearsal, Storage/Vault/control-plane recovery and owner acceptance |
+- Latest successful encrypted Production backup remains backup-runner workflow #31, run `45764308295` on 2026-11-26. Its local PostgreSQL 17 restore rehearsal, encryption, ciphertext upload, dated private Drive read-back and checksum matched.
+- The recorded 78h55m interval between the 2026-11-22 and 2026-11-26 verified copies exceeded the approved 24-hour RPO. No later successful run is present in the latest 10-run history.
+- The owner-side age decryption/restore and measured end-to-end RTO remain unverified. Storage-object-byte, Vault/secrets and control-plane reconstruction remain separate gaps.
+- The authorized manual workflow dispatch was blocked by the platform safety layer before dispatch; no new backup run started and no Production data was exported. No alternate path was attempted.
+- Issue #199 / PR #297 remains open.
 
-Additional open implementation/review PRs: #210 medicine identity and pack attestation; #291 ICD-10 validation; #292 pediatric dose/concentration/route governance; #258 saved prescription/document printing; #280 invoice-payment retry idempotency; #290 PHI-safe readiness/telemetry; #287 Phase 61 indexes; #269 correction no-side-effect tests; #254 Repomix snapshots; #256 CI path routing; #288 optional Antigravity setup; #157 npm major updates; #263 medicine-catalogue review report.
+## Open pull requests — 14
 
-PR #293 now includes exact-payload idempotency retries, fail-closed unknown-expiry quarantine restock, fail-closed missing/ambiguous historical price snapshots for compensation, a stable cancellation-history assertion, canonical pharmacist UI gating and Prettier formatting. These changes are tested in disposable PostgreSQL 17 CI fixtures; they have not been applied to a hosted database.
+| PR | Current gate |
+|---|---|
+| #293 | Phase 62 pharmacy lifecycle; independent SQL/security review and authenticated pharmacist QA acceptance |
+| #294 | Phase 63 inventory ledger; sync old base, verify historical stock baseline and independent review |
+| #297 | Backup/DR evidence; fresh backup, owner-side decrypt/restore, RPO/RTO and full DR acceptance |
+| #296 | QA operational blockers; Draft/stale base; reconcile and prove backward compatibility before merge/deploy |
+| #210 | Medicine identity, pack size/base-unit/GTIN attestation; pharmacist inspection required |
+| #291 | ICD-10 validation; version/licensing/local coding and clinician approval |
+| #292 | Pediatric dose/concentration/route governance; clinician approval required |
+| #254 | Repomix snapshots; optional engineering automation, workflow/trust review |
+| #258 | Prescription/document printing; persisted instruction and physical A4/thermal/mobile acceptance |
+| #256 | CI path routing; preserve protected security/database coverage |
+| #288 | Optional Antigravity CLI documentation; not a runtime dependency |
+| #280 | Invoice-payment retry idempotency; financial integrity review and reconciliation |
+| #263 | Medicine-catalogue review report; preserve as review evidence, not identity approval |
+| #157 | npm major updates; separate compatibility/security review |
 
-## Release and operational gates
+## Open issues — 4
 
-1. **Production security:** independent second-person review of Phase 55B ACLs, Phase 61B/61C role boundaries, signatures, owners, search paths, grants, branch/visit/invoice binding, RLS and rollback behavior.
-2. **Migration safety:** exact ordered migration/source/ledger reconciliation; fresh encrypted backup; isolated restore and integrity read-back before any Production DDL.
-3. **Disaster recovery:** database restore evidence exists, but accepted RPO/RTO/retention/cadence, timed control-plane reconstruction, Storage object-byte recovery, Vault/secrets recovery and an independent timed rehearsal remain open under Issue #199 / PR #297.
-4. **Clinical and operational acceptance:** authenticated QA journeys with synthetic identities, pharmacist cancellation/return/quarantine workflow acceptance, all required roles, branch isolation, and staff UAT remain pending.
-5. **Physical devices:** A4/thermal/mobile print acceptance remains a real-device gate; automated layout tests do not satisfy it.
-6. **Clinical policy:** pediatric protocol activation and ICD-10 local adoption remain clinician-approved decisions; software tests do not constitute clinical sign-off.
-7. **Repository governance:** Issue #253 remains open. `main` is currently unprotected; owner-level branch protection and independent-reviewer availability must be resolved without locking the sole maintainer out.
+- #199 — encrypted backup, restore and full DR acceptance.
+- #217 — correction workflow engineering is substantially complete; real pharmacist/prescriber RTL/LTR browser/mobile acceptance remains open. Dispensing remains fail-closed.
+- #218 — Production private-helper EXECUTE ACL gap; Phase 55B code is merged and QA has the migration, but Production remains unchanged.
+- #253 — main branch protection partially enabled; independent reviewer and a lightweight always-running required PR gate remain unresolved.
 
-## Owner-only actions — do not block unrelated engineering
+## Merged and superseded work
 
-- Configure branch protection/rulesets and a viable independent-review path (Issue #253).
-- Complete the local encrypted-backup/decryption toolchain and participate in the timed DR rehearsal; agree RPO/RTO/retention and approve recovery policy (Issue #199 / PR #297).
-- Provide qualified pharmacist/staff acceptance and real printer/device checks.
-- Provide clinical approval before activating pediatric dosing protocols or local ICD-10 mappings.
+- Merged: #250, #298, #299, #302, #303, #304, #305, #306 and #307.
+- #305: Phase 55B ACL correction + Phase 61 QA source-parity tests; 9/9 exact-head workflows passed. No hosted migration was performed by the merge.
+- #306: liveness and explicitly Auth-only readiness endpoints; deployed to Production and checked live. No telemetry egress or database change.
+- #307: Phase 61D index migration + full-row no-side-effect and canonical replay coverage; 5/5 exact-head workflows passed; Phase 61D then applied to QA only.
+- Closed as superseded: #260, #269, #287, #290, #300 and #301. The telemetry dispatcher from #290 was not merged or wired because no approved telemetry endpoint/data-egress policy exists.
 
-No Production migration or release is implied by green CI, a merged code PR, or a READY Vercel deployment.
+## Release gates still open
+
+1. Independent second-person SQL/security review of Production ACLs, SECURITY DEFINER owners/search paths, grants, RLS and the full migration dependency chain.
+2. Fresh encrypted Production backup, owner-side decryption, isolated PostgreSQL 17 restore, integrity read-back and measured RTO before any Production DDL.
+3. Controlled Production migration plan with exact source/ledger provenance, ordered Phase 55/55B and 57/57B/61/61B/61C prerequisites, rollback and post-change read-back.
+4. Real pharmacist/prescriber QA acceptance of correction, dispense, cancellation, return/quarantine, inventory and billing flows.
+5. Physical printer acceptance (A4/thermal/mobile), clinical protocol approval, ICD-10 local adoption and finance reconciliation.
+6. Independent reviewer availability and a required CI gate that works for docs-only and code PRs without triggering unnecessary Vercel builds.
+
+**No green CI, QA-only migration, Auth health response or READY Vercel deployment constitutes Production clinical/operational acceptance.**

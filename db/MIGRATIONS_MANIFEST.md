@@ -5,7 +5,7 @@ Last captured catalog fingerprint: **2026-10-21**, PostgreSQL **17.6**, schema s
 
 ## Live ledger freshness notice — 2026-11-09
 
-Read-only live ledgers contain 129 Production rows (latest `20261102232941`) and 22 QA rows (latest `20261104065852`). This manifest's catalog fingerprint remains v115 and is not a full current ledger/source map. See [`docs/LIVE_MIGRATION_LEDGER_RECONCILIATION_2026-11-09.md`](../docs/LIVE_MIGRATION_LEDGER_RECONCILIATION_2026-11-09.md). The CI source-parity job validates the tracked subset only; it does not prove live-ledger parity. Phase 57 is QA-applied as `20261104065852`. Its immutable source is restored byte-for-byte on `main` by merged PR #228 (10,954 stored/source bytes; MD5 `921970d4d86b32dccd430a0ea0ef8745`; Git blob `9db6768999352c32081f69b5e665c3cc95452616`). PR #228 carries a separate Phase 57B candidate for free-text/external-prescription rejection; it is not applied to QA or Production. Production has no Phase 57 ledger row and its current function still uses `COALESCE(pi.quantity,1)`. Do not replay historical ledger rows or infer that Production is reconciled.
+Read-only live ledgers rechecked 2026-11-29 contain 129 Production rows (latest `20261102232941`) and 33 QA rows (latest `20261129102050`). This manifest's catalog fingerprint remains v115 and is not a full current ledger/source map. See [`docs/LIVE_MIGRATION_LEDGER_RECONCILIATION_2026-11-09.md`](../docs/LIVE_MIGRATION_LEDGER_RECONCILIATION_2026-11-09.md). The CI source-parity job validates the tracked subset only; it does not prove live-ledger parity. Phase 57 is QA-applied as `20261104065852`. Its immutable source is restored byte-for-byte on `main` by merged PR #228 (10,954 stored/source bytes; MD5 `921970d4d86b32dccd430a0ea0ef8745`; Git blob `9db6768999352c32081f69b5e665c3cc95452616`). Phase 57B free-text/external-prescription rejection is applied in QA as `20261111215510`; it is not applied to Production. Production has no Phase 57/57B ledger row and its current function still uses `COALESCE(pi.quantity,1)`. Do not replay historical ledger rows or infer that Production is reconciled.
 
 ## Canonical clean-room baseline
 
@@ -324,49 +324,60 @@ The older Phase 61 source note above is retained as historical provenance. Phase
 
 | Environment | Version | Migration name | Status |
 |---|---|---|---|
-| QA | — | `roshan_phase61c_atomic_dispense_role_boundary` | Candidate in PR #250; not applied |
+| QA | `20261125220954` | `roshan_phase61c_atomic_dispense_role_boundary` | Applied and read back |
 | Production | — | `roshan_phase61c_atomic_dispense_role_boundary` | Not applied |
 
 Phase 61C wraps both `public.atomic_pharmacy_dispense(uuid,boolean,uuid)` and the direct `public.fn_dispense_prescription_with_invoice(uuid,boolean)` alias. Both require the canonical `pharmacist` role plus `pharmacy.update` and `billing.create`; Admin, Super Admin, Doctor and `legacy_pharmacist` are denied before idempotency or payload work. The unchecked implementations move to `private` and lose API-role EXECUTE grants. The UI now exposes dispense only to canonical `pharmacist`; legacy compatibility remains separate for correction requests.
 
 **Required application order for Production:** Phase 57 → Phase 57B → current hardened Phase 61 → Phase 61B → Phase 61C. Phase 57/57B are necessary because the current Production invoice-linked function still has the NULL-to-one quantity fallback and permits free-text/external prescription lines; Phase 61B moves that function into `private`, and Phase 61C wraps both entry points. The PR #250 PG17 workflow replays this complete chain and runs two-session same-prescription/different-request-key and final-stock races.
 
-Owner authorization for implementation, merge and environment work was given on 2026-11-25. This is not evidence that any hosted migration has run. QA application remains gated by successful exact-head CI and review of the final migration. Production remains gated by a fresh backup/restore point, exact migration provenance, authenticated role tests and operational acceptance.
+Owner authorization for implementation, merge and environment work was given on 2026-11-25. This is not evidence that any hosted migration has run. QA Phase 61C was applied as `20261125220954` after the exact-head PostgreSQL 17 upgrade-path workflow. Production remains gated by a fresh backup/restore point, exact migration provenance, independent security review, authenticated role tests and operational acceptance.
 
-## 2026-11-25 live ledger recheck
+## 2026-11-25 historical live ledger recheck (superseded by 2026-11-29)
 
 - Production: 129 migration rows; latest `20261102232941`.
 - QA: 30 migration rows; latest `20261122152027`.
 - QA Phase 57: `20261104065852`; Phase 57B: `20261111215510`; Phase 61: `20261111223309`; Phase 61B: `20261113232719`.
-- Production has none of those Phase 57/57B/61/61B rows. Phase 61C is not applied in either hosted environment.
+- Production has none of those Phase 57/57B/61/61B rows. Phase 61C is applied in QA as `20261125220954`; Production does not have Phase 61C or its prerequisite chain.
 - The Phase 57 source matches the QA stored payload exactly (10,954 bytes, MD5 `921970d4d86b32dccd430a0ea0ef8745`). Phase 57B's stored function-DDL payload matches the tracked migration after excluding the header comments and transaction wrapper (11,525 bytes, MD5 `bfd2df24224752a1488f2f05494f4211`). Phase 61B source matches its QA-applied payload (8,844 bytes, MD5 `9f5095e70fa9cc6ed7e7fe83f7766312`).
 - No Production DDL/DML or migration-ledger change was performed in this review.
 
 
 ## Phase 55B — private-helper ACL and insurance RLS reconciliation (2026-11-25)
 
-- Source: `db/roshan_phase55b_private_helper_acl_reconciliation.sql`; corrected implementation in PR #300.
+- Source: `db/roshan_phase55b_private_helper_acl_reconciliation.sql`; corrected implementation merged in PR #305 (supersedes PR #300).
 - QA applied version: `20261125225912 / roshan_phase55b_private_helper_acl_reconciliation`.
 - The forward migration revokes application-role EXECUTE on `private.app_has_claim_branch(uuid)` and `private.sync_user_role_text()`, then installs an authenticated-only SECURITY DEFINER branch wrapper with an empty fixed search_path.
 - It rebinds the actual live policies `insurance_claim_items_sel`, `insurance_claim_items_ins`, `insurance_claim_payments_sel`, and `insurance_claim_payments_ins`; the `insurance.read` and `insurance.create` predicates are preserved. The wrapper also checks at least one of those permissions before returning branch membership.
-- Exact-head PostgreSQL 17 validation and general CI are required on the current-main reconciliation PR before merge; historical PR #300 workflow evidence is not reused.
+- PR #305 merged after 9/9 exact-head workflows passed, including PostgreSQL 17 insurance SELECT/INSERT, branch-denial, direct-helper ACL, trigger-continuity and idempotence assertions.
 - Production: **not applied**. Production still has NULL ACLs for the two private helpers and its original insurance policies. Apply only after independent SQL/security review and the wider Production migration/backup gates.
 - No migration-ledger rows were manually inserted or edited.
 
 
 ## QA-applied pharmacy source parity — 2026-11-25
 
-The file `db/qa-applied-migration-source-parity.json` records normalized SHA-256 hashes read from the QA `supabase_migrations.schema_migrations.statements` ledger for Phases 57, 57B, 61, 61B and 61C. The accompanying test checks repository source against those exact QA-applied hashes. This is a QA source-provenance check, not proof that Production has those migrations.
+The file `db/qa-applied-migration-source-parity.json` records normalized SHA-256 hashes read from the QA `supabase_migrations.schema_migrations.statements` ledger for Phases 57, 57B, 61, 61B and 61C. The accompanying test checks repository source against those exact QA-applied hashes. PR #305 merged the literal-aware SQL normalizer and exact source-parity regression. This is a QA source-provenance check, not proof that Production has those migrations.
 
 Phase 61 source was restored to the SQL actually applied in QA. The extra `private.app_has_role_permission` definition and role-based correction policy edits had been introduced into the Phase 61 source after QA application; that helper and role boundary belong to the subsequent Phase 61B migration. Phase 61B remains the single owner of that role-boundary implementation.
 
 
-## Phase 61D candidate — correction workflow FK indexes (2026-11-17)
+## Phase 61D correction workflow FK indexes — applied to QA 2026-11-29
 
-The 2026-11-17 QA Performance Advisor returned seven unindexed foreign keys introduced by the Phase 61 correction workflow. A read-only catalog inspection mapped them to correction-request columns replacement_prescription_id, corrected_item_id, patient_id, requested_by, resolved_by and visit_id, plus correction-event actor_id. The current Phase 61 indexes already cover request_id, prescription_id, prescription_item_id and branch_id; those are intentionally not duplicated.
+The 2026-11-29 QA Performance Advisor and read-only catalog query confirmed seven unindexed foreign keys introduced by the Phase 61 correction workflow: request columns `replacement_prescription_id`, `corrected_item_id`, `patient_id`, `requested_by`, `resolved_by` and `visit_id`, plus correction-event `actor_id`. Existing indexes already cover `request_id`, `prescription_id`, `prescription_item_id` and `branch_id`; those were not duplicated.
 
-- Candidate: db/roshan_phase61d_correction_workflow_fk_indexes.sql.
-- Disposable PostgreSQL 17 assertion: db/tests/phase61d_correction_workflow_fk_indexes_assertions.sql.
-- CI: .github/workflows/ci-phase61-prescription-correction.yml replays Phase 61, 61B and 61D and verifies every index is valid, ready, non-unique, non-partial and a single-column btree index.
-- Phase 61D is independent of the Phase 61C role-boundary candidate, but requires the Phase 61 correction tables. It is repository/CI-only and is not applied to hosted QA or Production.
-- Production's two separate unindexed FKs on private.pharmacy_dispense_idempotency_legacy_20261103 remain outside this scope pending table-use/dependency review. Do not remove or blanket-modify that legacy table.
+- Source: `db/roshan_phase61d_correction_workflow_fk_indexes.sql`; merged in PR #307 (`73d7dc417d6713dab1f7482d1279bbfb8e60ed0e`).
+- QA applied version: `20261129102050 / phase61d_correction_workflow_fk_indexes`.
+- Disposable PostgreSQL 17 assertion: `db/tests/phase61d_correction_workflow_fk_indexes_assertions.sql`; exact-head Phase 61 workflow and all CI passed 5/5.
+- The focused workflow replays Phase 49/50 prerequisites, Phase 57/57B guards, Phase 61/61B/61C and Phase 61D; it re-applies 61C and 61D for idempotence and verifies the seven indexes are valid, ready, non-unique, non-partial single-column btree indexes.
+- Post-apply QA catalog verification shows every correction-workflow FK is covered by a valid index; QA Performance Advisor now reports zero unindexed-FK findings. Both correction tables had zero live rows; no business data changed.
+- Production does not contain the Phase 61 correction tables or Phase 61D and was not modified. Production's two separate unindexed FKs on `private.pharmacy_dispense_idempotency_legacy_20261103` remain outside this scope pending table-use/dependency review. Do not remove or blanket-modify that legacy table.
+
+
+## 2026-11-29 live ledger and release reconciliation
+
+- Production: 129 migration records; latest `20261102232941`. No Phase 55/55B/57/57B/61/61B/61C/61D migration rows; the Phase 61 correction tables do not exist. No Production DDL/DML was performed in this campaign.
+- QA: 33 migration records; latest `20261129102050`. QA contains Phase 55/55B/57/57B/61/61B/61C/61D; Phase 61D is the latest applied migration.
+- PR #305 merged Phase 55B ACL/source-parity code and tests (9/9 exact-head workflows); QA's Phase 55B record predates the merge and was not re-applied.
+- PR #306 deployed liveness and Auth-only readiness endpoints to Production; the readiness response does not claim PostgREST/database health.
+- PR #307 merged Phase 61D indexes and stronger correction/no-side-effect tests (5/5 exact-head workflows); Phase 61D then applied to QA and verified.
+- The v115 catalog fingerprint remains a historical snapshot, not a current complete source/ledger map. Never infer Production parity from QA migration history or source hashes.
