@@ -1,6 +1,6 @@
 # Roshan Health Hub — Task Registry
 
-**Last reconciled:** 2026-11-29 against `main` `50c24eabc840c4171f12617a139b57b1ba3375b0`, live open PRs/issues, exact-head workflows and read-only Production/QA evidence.
+**Last reconciled:** 2026-11-29 against `main` `40b1b2167fd361a880f8b8d4eb1f54c630147189`, live open PRs/issues, exact-head workflows and read-only Production/QA evidence.
 
 ## P0 — stop-ship security and release integrity
 
@@ -32,7 +32,6 @@
 - PR #269: correction workflow no-side-effect tests; independent security review remains separate.
 - PR #254: Repomix/context snapshots; review fork/workflow_run trust boundaries, secret scanning and artifact data minimization.
 - PR #256: CI path routing; preserve all protected database/security jobs and exact-head required checks.
-- PR #298: setup-uv minor update; low-risk CI dependency review.
 - PR #157: npm major updates; separate compatibility/security review, no blanket merge.
 - PR #288: optional Antigravity CLI documentation; not a runtime dependency or release gate.
 
@@ -52,6 +51,7 @@
 - PR #250 merged to main on 2026-11-25; do not continue listing it as open.
 - PR #260 closed unmerged; PR #300 is the active Phase 55B ACL correction.
 - PR #299 merged documentation cleanup on 2026-11-25; its 2026-11-25 snapshot is historical and is superseded by the 2026-11-29 live snapshot.
+- PR #298 merged on 2026-11-29 after main synchronization and 2/2 exact-head CI; Vercel skipped Production deployment because the merge changed only a CI workflow file.
 - Do not merge stale report PRs or import outdated SHAs/status claims.
 
 ## Deduplication and completion rules

@@ -6,11 +6,11 @@
 
 ## Executive state
 
-- `main`: `50c24eabc840c4171f12617a139b57b1ba3375b0` — signed/verified merge of PR #250, the canonical pharmacist-only atomic dispensing code boundary.
-- Vercel Production: **READY / PROMOTED**, built from the same `main` commit `50c24eab`.
+- `main`: `40b1b2167fd361a880f8b8d4eb1f54c630147189` — signed/verified merge of PR #250, the canonical pharmacist-only atomic dispensing code boundary.
+- Vercel Production: **READY / PROMOTED** from `50c24eab`. The later `main` commit `40b1b216` changes only the pinned setup-uv action in a CI workflow; Vercel cancelled its deployment through the ignored-build step, so Production remains on `50c24eab`.
 - GitHub `main` protection: **disabled** (`protected=false`; required status checks are off). Issue #253 remains open and requires owner-level repository settings.
-- Open pull requests: **21** (including this documentation PR #302). Open issues: **4** (#199, #217, #218, #253).
-- PR #250 and PR #299 are merged. PR #260 is closed unmerged and superseded by PR #300.
+- Open pull requests: **20** (including this documentation PR #302). Open issues: **4** (#199, #217, #218, #253).
+- PR #250, PR #298 and PR #299 are merged. PR #260 is closed unmerged and superseded by PR #300.
 - No Supabase mutation, Production migration, deployment promotion, or production-data write was performed during this review campaign.
 
 ## Hosted database state — read-only
