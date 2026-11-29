@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "environment": "QA",
+  "evidence_as_of": "2026-11-29",
+  "evidence_source": "supabase_migrations.schema_migrations.statements",
+  "normalization": "SQL-aware lexical normalization: remove line and nested block comments only outside quoted tokens; collapse whitespace and lowercase unquoted SQL; preserve single-quoted strings, quoted identifiers and dollar-quoted bodies byte-for-byte; strip only leading BEGIN/START TRANSACTION and trailing COMMIT/END wrappers; SHA-256 UTF-8.",
+  "note": "These hashes verify repository source against the QA-applied migration SQL only. They do not assert Production application.",
+  "entries": [
+    {
+      "version": "20261103155227",
+      "name": "roshan_phase55_clinical_parent_guard_acl_reconciliation",
+      "source_path": "db/roshan_phase55_clinical_parent_guard_acl_reconciliation.sql",
+      "normalized_sha256": "a234003985ad512d87d9fc500afe252ed55b74ee981e3d82c41438216657032c",
+      "qa_applied": true,
+      "production_applied": false
+    },
+    {
+      "version": "20261104065852",
+      "name": "roshan_phase57_pharmacy_quantity_required_guard",
+      "source_path": "db/roshan_phase57_pharmacy_quantity_required_guard.sql",
+      "normalized_sha256": "15548a34815d0e8e632734e3fb10a3060f00829be2cb12aa4a47bb4853573c05",
+      "qa_applied": true,
+      "production_applied": false
+    },
+    {
+      "version": "20261111215510",
+      "name": "roshan_phase57b_free_text_external_prescription_guard",
+      "source_path": "db/roshan_phase57b_free_text_external_prescription_guard.sql",
+      "normalized_sha256": "ccb45aacecc2ca44120f4e21f88d8aa72f335531d1a570415bf195a707d65c87",
+      "qa_applied": true,
+      "production_applied": false
+    },
+    {
+      "version": "20261111223309",
+      "name": "roshan_phase61_prescription_item_correction_workflow",
+      "source_path": "db/roshan_phase61_prescription_item_correction_workflow.sql",
+      "normalized_sha256": "a24028d57a9553a738f64d5ed71774727fbc63814d6242ee16d42647aa705693",
+      "qa_applied": true,
+      "production_applied": false
+    },
+    {
+      "version": "20261113232719",
+      "name": "roshan_phase61b_clinical_role_boundary",
+      "source_path": "db/roshan_phase61b_clinical_role_boundary.sql",
+      "normalized_sha256": "619d72db19e5fd75668c90f8fd6151520586387a7769d4b52e476d8ba46b695d",
+      "qa_applied": true,
+      "production_applied": false
+    },
+    {
+      "version": "20261125220954",
+      "name": "roshan_phase61c_atomic_dispense_role_boundary",
+      "source_path": "db/roshan_phase61c_atomic_dispense_role_boundary.sql",
+      "normalized_sha256": "c2fa376f1865aba4566b64a36cc084672aa23624895ad4994d3fe5af82b7704c",
+      "qa_applied": true,
+      "production_applied": false
+    }
+  ]
+}
