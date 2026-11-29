@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { describeError } from "../src/lib/error-capture.ts";
 import { redactSensitive, safeRequestTarget, sanitizeLogValue } from "../src/lib/redact.ts";
+import { buildLivenessResponse, buildReadinessResponse } from "../src/lib/health-probes.ts";
 
 const b64 = (value: string) => Buffer.from(value).toString("base64url");
 const fakeJwt = [
@@ -76,4 +77,48 @@ test("request target excludes query strings and masks UUIDs", () => {
     ),
     "GET /patients/[UUID]",
   );
+});
+test("buildLivenessResponse returns 200 alive payload with no-store cache header", async () => {
+  const res = buildLivenessResponse({ commitSha: "abc1234" });
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("cache-control"), "no-store");
+  const body = (await res.json()) as Record<string, unknown>;
+  assert.equal(body.status, "alive");
+  assert.equal(body.service, "roshan-health-hub");
+  assert.equal(body.commitSha, "abc1234");
+});
+
+test("buildReadinessResponse handles unconfigured, failing, and healthy probes without leaking secrets", async () => {
+  const secretUrl = "https://example.test/secret-supabase";
+  const secretKey = "sb_secret_readiness_key_12345";
+
+  const unconfigured = await buildReadinessResponse({ commitSha: "abc1234" });
+  assert.equal(unconfigured.status, 503);
+  const unconfiguredBody = (await unconfigured.json()) as {
+    status: string;
+    checks: { supabase: string };
+  };
+  assert.equal(unconfiguredBody.status, "not_ready");
+  assert.equal(unconfiguredBody.checks.supabase, "unconfigured");
+
+  const failing = await buildReadinessResponse(
+    { supabaseUrl: secretUrl, supabaseAnonKey: secretKey, commitSha: "abc1234" },
+    async () => false,
+  );
+  assert.equal(failing.status, 503);
+  const failingText = await failing.text();
+  assert.equal("supabaseUrl" in JSON.parse(failingText), false);
+  assert.ok(!failingText.includes(secretKey));
+  assert.equal(JSON.parse(failingText).checks.supabase, "unavailable");
+
+  const healthy = await buildReadinessResponse(
+    { supabaseUrl: secretUrl, supabaseAnonKey: secretKey, commitSha: "abc1234" },
+    async () => true,
+  );
+  assert.equal(healthy.status, 200);
+  const healthyText = await healthy.text();
+  assert.equal("supabaseUrl" in JSON.parse(healthyText), false);
+  assert.ok(!healthyText.includes(secretKey));
+  assert.equal(JSON.parse(healthyText).status, "ready");
+  assert.equal(JSON.parse(healthyText).checks.supabase, "ok");
 });
