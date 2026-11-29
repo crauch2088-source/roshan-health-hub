@@ -89,13 +89,14 @@ jobs:
             -f db/roshan_phase61b_clinical_role_boundary.sql \
             -f db/roshan_phase61c_atomic_dispense_role_boundary.sql \
             -f db/roshan_phase61d_correction_workflow_fk_indexes.sql
-      - name: Reapply Phase 61C and 61D to verify forward-migration idempotence
+      - name: Reapply Phase 61C to verify forward-migration idempotence
         env:
           PGPASSWORD: postgres
-        run: |
-          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
-            -f db/roshan_phase61c_atomic_dispense_role_boundary.sql \
-            -f db/roshan_phase61d_correction_workflow_fk_indexes.sql
+        run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/roshan_phase61c_atomic_dispense_role_boundary.sql
+      - name: Reapply Phase 61D to verify index migration idempotence
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f db/roshan_phase61d_correction_workflow_fk_indexes.sql
       - name: Run PostgreSQL 17 role, RLS, audit and no-side-effects assertions
         env:
           PGPASSWORD: postgres
