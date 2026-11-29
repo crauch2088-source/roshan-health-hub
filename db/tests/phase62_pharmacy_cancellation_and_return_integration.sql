@@ -150,7 +150,7 @@ BEGIN
   END IF;
 
   -- 2. Idempotency of pre-handover cancellation
-  v_cancel_id_2 := public.cancel_dispense_before_handover(v_rx_unpaid, 'Retry same key', v_idem_1);
+  v_cancel_id_2 := public.cancel_dispense_before_handover(v_rx_unpaid, 'Patient declined before pickup', v_idem_1);
   IF v_cancel_id_2 <> v_cancel_id THEN
     RAISE EXCEPTION 'Idempotent cancellation returned different id';
   END IF;
@@ -216,7 +216,7 @@ BEGIN
   END IF;
 
   -- Idempotency of post-handover return
-  v_ret_id_1_dup := public.record_post_handover_return(v_rx_handover, v_med_1, v_batch_valid, 2, 'unopened_intact', 'Dup', v_idem_4);
+  v_ret_id_1_dup := public.record_post_handover_return(v_rx_handover, v_med_1, v_batch_valid, 2, 'unopened_intact', 'Unopened box returned', v_idem_4);
   IF v_ret_id_1_dup <> v_ret_id_1 THEN
     RAISE EXCEPTION 'Idempotent return returned different id';
   END IF;
@@ -270,6 +270,40 @@ BEGIN
     NULL;
   END;
   PERFORM public.resolve_quarantine_disposition(v_q_id_3, 'destroyed_writeoff', 'Expired batch destroyed');
+
+  -- Unknown expiry is not evidence that a returned medicine is safe to restock.
+  DECLARE
+    v_unknown_return uuid;
+    v_unknown_quarantine uuid;
+    v_stock_before numeric;
+  BEGIN
+    UPDATE public.pharmacy_inventory SET expiry_date = NULL WHERE id = v_batch_valid;
+    v_unknown_return := public.record_post_handover_return(
+      v_rx_handover, v_med_1, v_batch_valid, 1, 'unopened_intact',
+      'Unknown expiry return', gen_random_uuid()
+    );
+    SELECT id INTO v_unknown_quarantine
+      FROM public.pharmacy_return_quarantine WHERE return_id = v_unknown_return;
+    SELECT quantity_remaining INTO v_stock_before
+      FROM public.pharmacy_inventory WHERE id = v_batch_valid;
+
+    BEGIN
+      PERFORM public.resolve_quarantine_disposition(
+        v_unknown_quarantine, 'approved_restock', 'Expiry cannot be verified'
+      );
+      RAISE EXCEPTION 'Expected cannot_restock_unknown_expiry_batch';
+    EXCEPTION WHEN SQLSTATE '22023' THEN
+      IF SQLERRM NOT LIKE '%cannot_restock_unknown_expiry_batch%' THEN
+        RAISE EXCEPTION 'Expected cannot_restock_unknown_expiry_batch, got: %', SQLERRM;
+      END IF;
+    END;
+
+    SELECT quantity_remaining INTO v_qty
+      FROM public.pharmacy_inventory WHERE id = v_batch_valid;
+    IF v_qty IS DISTINCT FROM v_stock_before THEN
+      RAISE EXCEPTION 'Unknown-expiry restock changed saleable stock from % to %', v_stock_before, v_qty;
+    END IF;
+  END;
 
   -- 9. Append-only immutability triggers on ledger tables
   BEGIN

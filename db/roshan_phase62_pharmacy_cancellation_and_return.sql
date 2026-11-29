@@ -604,7 +604,9 @@ BEGIN
      WHERE id = v_q.batch_id
        FOR UPDATE;
 
-    IF v_batch.expiry_date IS NOT NULL AND v_batch.expiry_date <= CURRENT_DATE THEN
+    IF v_batch.expiry_date IS NULL THEN
+      RAISE EXCEPTION 'cannot_restock_unknown_expiry_batch' USING ERRCODE = '22023';
+    ELSIF v_batch.expiry_date <= CURRENT_DATE THEN
       RAISE EXCEPTION 'cannot_restock_expired_batch' USING ERRCODE = '22023';
     END IF;
 
