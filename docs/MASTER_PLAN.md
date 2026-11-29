@@ -26,6 +26,7 @@ Deliver a safe, low-cost, bilingual, multi-branch clinic system for real operati
 - PR #250 is merged; Phase 61C is present in `main` and applied in QA, not Production.
 - PR #305 merged the Phase 55B helper ACL/policy correction and Phase 61 QA source-parity tests. QA has Phase 55B; Production does not. Independent review and controlled Production rollout remain open. PR #300/#301 are closed as superseded by #305.
 - Verify Production's actual function owners, signatures, SECURITY DEFINER/search_path, EXECUTE ACLs, private-schema USAGE, RLS policies and trusted callers. The current Production helper ACL and dispense-wrapper exposure remain stop-ship findings.
+- Review the five live Production Security Advisor categories without blanket-revoking RPCs: private no-policy tables are intentionally private; `setup_required()` is a boolean-only bootstrap RPC; all 26 authenticated-callable SECURITY DEFINER functions have empty fixed search_path but still need per-function branch/role review; `pg_trgm` schema placement needs dependency review; leaked-password protection remains disabled in Supabase Auth and needs an owner setting change plus login/signup verification.
 - Reconcile the full ordered chain from live migration ledgers and the manifest. Never assume that version order alone proves dependencies.
 
 ### Gate B — pharmacy and inventory integrity
