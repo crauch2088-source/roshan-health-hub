@@ -43,12 +43,15 @@
 - #218 — Production private-helper EXECUTE ACL gap; close only after exact ACL/call-chain evidence and authorized rollout.
 - #253 — main branch protection and required checks; owner-level action.
 
+## Documentation and PR hygiene
+
+- PR #302 is open as a documentation-only snapshot update; it refreshes PROJECT_STATE, MASTER_PLAN and TASK_REGISTRY from live evidence and makes no runtime/database changes.
+
 ## Closed/superseded records
 
 - PR #250 merged to main on 2026-11-25; do not continue listing it as open.
 - PR #260 closed unmerged; PR #300 is the active Phase 55B ACL correction.
 - PR #299 merged documentation cleanup on 2026-11-25; its 2026-11-25 snapshot is historical and is superseded by the 2026-11-29 live snapshot.
-- PR #302 is the current documentation-only snapshot update; it refreshes PROJECT_STATE, MASTER_PLAN and TASK_REGISTRY from live evidence and makes no runtime/database changes.
 - Do not merge stale report PRs or import outdated SHAs/status claims.
 
 ## Deduplication and completion rules
