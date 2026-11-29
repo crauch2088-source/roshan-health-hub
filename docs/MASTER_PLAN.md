@@ -1,7 +1,7 @@
 # Roshan Health Hub — Master Plan
 
 **Current evidence snapshot:** `docs/PROJECT_STATE.md` (2026-11-29 post-merge reconciliation, main `73d7dc41`, QA Phase 61D applied).  
-**Implementation source of truth:** `main` at `73d7dc417d6713dab1f7482d1279bbfb8e60ed0e`. Production application deployment is `db319c84da6cb3df9a878cce8814f08bd987cda6` (PR #306); later main commits #305/#307 are DB/test/manifest changes and did not replace that app deployment.  
+**Implementation source of truth:** `main` at `87480231434531c95688db474d7ffea358baaf98` (latest documentation-only PR #309). The last application/SQL/test mainline is `73d7dc417d6713dab1f7482d1279bbfb8e60ed0e`. Production application deployment is `db319c84da6cb3df9a878cce8814f08bd987cda6` (PR #306); later PRs #305/#307 are DB/test/manifest changes and PRs #308/#309 are documentation-only.  
 **Historical plans:** `docs/archive/MASTER_PLAN_HISTORY.md` and dated review documents. Older status claims are historical unless reconfirmed in the current snapshot.
 
 ## Mission and release definition
