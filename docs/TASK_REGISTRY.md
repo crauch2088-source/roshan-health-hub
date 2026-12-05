@@ -1,6 +1,6 @@
 # Roshan Health Hub — Task Registry
 
-**Last reconciled:** 2026-11-29 against `main` `87480231434531c95688db474d7ffea358baaf98` (PR #309 docs-only), live PR/issue inventory, Vercel Production and Supabase QA/Production ledgers.
+**Last reconciled:** 2026-12-05 against `main` `e6871247accedb70516d7ff4b358f088bd45c4f6` (PR #313 docs-only), live PR/workflow inventory and backup-runner workflow history.
 
 ## P0 — Production security and recovery gates
 
@@ -62,3 +62,29 @@
 3. Do not infer medicine identity, historical prices, stock movements, clinical values or migration history.
 4. No Production mutation until independent security review, source/ledger provenance, fresh backup/restore, migration ordering, rollback and read-back gates pass.
 5. Physical printing, staff UAT and clinical policy approval require real qualified humans; do not mark them complete from CI.
+
+
+## 2026-12-05 live task updates
+
+### New/reconciled engineering tasks
+
+| Item | Current state | Next action / gate |
+|---|---|---|
+| PR #311 — CI path routing refresh | Current-main refresh of PR #256. Six specialized workflows passed; general CI blocked by the pre-existing full dependency audit (not by the workflow changes). | Resolve current-main dependency audit findings; then require fresh exact-head CI before merge. |
+| PR #312 — sanitized Repomix context snapshot | Current-main refresh of PR #254. Six specialized workflows passed; general CI blocked by the same dependency audit. Main-only/read-only metadata snapshot and secret-conscious Repomix exclusions are included. | Confirm exact-head CI, artifact contents and workflow security before merge. |
+| PR #157 — npm major updates / dependency audit | Current-main full dependency tree reports 9 vulnerabilities: 7 moderate, 1 high, 1 critical. Production-only audit reports zero. | Resolve `cross-spawn` critical, `ws` high and nested `minimatch` moderate with smallest compatible updates; run exact-head compatibility/typecheck/lint/build. Do not use blanket major updates as an audit workaround. |
+| PR #263 — medicine catalogue independent review | Merged as a historical review report; verdict CHANGES REQUIRED. | Keep #210 Draft until identity/history/pack semantics, PG17 exact-head validation, independent SQL/security review and pharmacist acceptance are complete. |
+| PR #313 — DR evidence refresh | Merged; public Drive URLs/file IDs and Vercel project/team identifiers omitted. | Continue DR remediation; do not close the gate based on archive inspection. |
+
+### P0 disaster-recovery status
+
+- Latest successful Production backup: 2026-11-26, runner workflow `45764308295`; no newer successful backup in latest 10 runs checked 2026-12-05. The owner-approved 24-hour RPO is breached by more than nine days.
+- 2026-11-29 Termux: local decryption/archive integrity/TOC/schema-only export passed; custom dump PostgreSQL 17.6, 1,799 TOC entries; `pg_restore` 18.7. Independent restore failed due to missing `supabase_vault` extension/control file. No complete restore, row-count/catalog parity or RTO was established.
+- Prior 2026-11-22 independent PG17 restore remains PASS for that snapshot only. Hosted restore, control-plane, Storage/Vault and timed RTO remain open. No Production/QA changes.
+
+### Superseded PRs
+
+- #254 closed; replaced by #312.
+- #256 closed; replaced by #311.
+- #297 closed; replaced by #313.
+
