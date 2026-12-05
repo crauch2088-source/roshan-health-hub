@@ -1,7 +1,7 @@
 # Roshan Health Hub — Master Plan
 
-**Current evidence snapshot:** `docs/PROJECT_STATE.md` (2026-11-29 post-merge reconciliation, main `73d7dc41`, QA Phase 61D applied).  
-**Implementation source of truth:** `main` at `87480231434531c95688db474d7ffea358baaf98` (latest documentation-only PR #309). The last application/SQL/test mainline is `73d7dc417d6713dab1f7482d1279bbfb8e60ed0e`. Production application deployment is `db319c84da6cb3df9a878cce8814f08bd987cda6` (PR #306); later PRs #305/#307 are DB/test/manifest changes and PRs #308/#309 are documentation-only.  
+**Current evidence snapshot:** `docs/PROJECT_STATE.md` (2026-12-05 reconciliation, main `e6871247`, QA Phase 61D applied; DR and dependency-audit blockers refreshed).  
+**Implementation source of truth:** `main` at `e6871247accedb70516d7ff4b358f088bd45c4f6` (latest documentation-only PR #313). The last application/SQL/test mainline is `73d7dc417d6713dab1f7482d1279bbfb8e60ed0e`. Production application deployment is `db319c84da6cb3df9a878cce8814f08bd987cda6` (PR #306); later PRs #305/#307 are DB/test/manifest changes and PRs #308/#309 are documentation-only.  
 **Historical plans:** `docs/archive/MASTER_PLAN_HISTORY.md` and dated review documents. Older status claims are historical unless reconfirmed in the current snapshot.
 
 ## Mission and release definition
@@ -86,3 +86,12 @@ See the owner-only section in `docs/PROJECT_STATE.md`. Do not repeatedly interru
 - Health endpoints are deployed and live-tested; readiness is Auth-only, not a database health assertion.
 - Main branch protection is partially active; Issue #253 remains open for independent reviewer and required CI gate.
 - Do not advance Production until independent security review, fresh backup/restore, exact migration ordering, staff acceptance and rollback/read-back gates are complete.
+
+
+### Live release-gate reconciliation — 2026-12-05
+
+- `main` is `e6871247`; the last application/SQL/test mainline remains `73d7dc41`; Production app deployment remains `db319c84`.
+- PR #263's medicine-catalogue independent review report is merged and says CHANGES REQUIRED; PR #210 remains Draft. PR #313's refreshed DR runbook is merged. PR #311 and #312 are refreshed CI/tooling candidates on current main; their specialized workflows passed, but both general CI runs are blocked by the existing full dependency audit findings (9 total; 1 critical, 1 high, 7 moderate). Production-only dependency audit remains clean.
+- PR #254/#256/#297 are closed as superseded by #312/#311/#313. Current open PR inventory is recorded in `docs/PROJECT_STATE.md`.
+- The latest successful Production backup is 2026-11-26 (run `45764308295`); as of 2026-12-05 the 24-hour RPO is breached by more than nine days. The 2026-11-29 Termux restore attempt passed decryption/archive/TOC/schema export but failed independent restore because `supabase_vault` was unavailable. The earlier 2026-11-22 independent restore remains valid only for that snapshot. DR remains OPEN.
+- No Production DDL/DML, Auth/ACL/RLS change, Vercel promotion, hosted restore or clinical/financial data write occurred in this campaign. Production remains NO-GO for real clinical/financial operation.

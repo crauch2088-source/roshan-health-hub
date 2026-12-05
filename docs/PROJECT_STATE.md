@@ -1,9 +1,9 @@
 # Roshan Health Hub — Live Project State
 
-**Snapshot date:** 2026-11-29  
-**Main HEAD at this reconciliation:** `87480231434531c95688db474d7ffea358baaf98` (PR #309, documentation-only). The last application/SQL/test mainline is `73d7dc417d6713dab1f7482d1279bbfb8e60ed0e`.  
+**Snapshot date:** 2026-12-05  
+**Main HEAD at this reconciliation:** `e6871247accedb70516d7ff4b358f088bd45c4f6` (PR #313, documentation-only). The last application/SQL/test mainline is `73d7dc417d6713dab1f7482d1279bbfb8e60ed0e`.  
 **Production application commit:** `db319c84da6cb3df9a878cce8814f08bd987cda6`  
-**Evidence:** live GitHub PR/workflow/branch-protection reads; Vercel deployment metadata and public health-route checks; read-only Supabase migration, catalog, ACL and advisor queries; one authorized QA-only Phase 61D migration.
+**Last application/SQL/test mainline:** `73d7dc417d6713dab1f7482d1279bbfb8e60ed0e`. **Evidence:** live GitHub PR/workflow/branch-protection reads through 2026-12-05; read-only backup-runner workflow inventory; owner-provided Termux restore results; prior read-only Vercel and Supabase evidence..
 
 ## Current disposition
 
@@ -102,3 +102,27 @@ The live Production Security Advisor reports five lint categories; they are not 
 6. Independent reviewer availability and a required CI gate that works for docs-only and code PRs without triggering unnecessary Vercel builds.
 
 **No green CI, QA-only migration, Auth health response or READY Vercel deployment constitutes Production clinical/operational acceptance.**
+
+
+## Live reconciliation — 2026-12-05
+
+### Mainline and PR disposition
+
+- Current `main`: `e6871247accedb70516d7ff4b358f088bd45c4f6`; this is documentation-only after the last application/SQL/test baseline `73d7dc417d6713dab1f7482d1279bbfb8e60ed0e`. Production application remains `db319c84da6cb3df9a878cce8814f08bd987cda6`.
+- PR #263 merged as a historical independent review report for medicine catalogue Phase 60. Its verdict is CHANGES REQUIRED; PR #210 remains Draft and must not be merged until identity/pack/history gaps, exact-head PG17 tests, independent SQL/security review and pharmacist acceptance are complete.
+- PR #313 merged the refreshed DR runbook/session record. Public documentation no longer exposes private Google Drive URLs/file IDs or Vercel project/team identifiers.
+- PRs #254 and #256 were closed as superseded by refreshed PRs #312 and #311 respectively. PR #297 was closed as superseded by #313.
+- Current open PR inventory (12): #311 CI path routing refresh; #312 sanitized Repomix snapshot; #296 QA operational blockers; #294 Phase 63 inventory ledger; #293 Phase 62 pharmacy lifecycle; #292 pediatric safety governance; #291 ICD-10 validation; #288 optional Antigravity CLI documentation; #280 invoice-payment idempotency; #258 prescription/document printing; #210 medicine catalogue identity; #157 npm major dependency updates.
+
+### Current CI/security finding
+
+- PR #311 exact head `5074cc82d232143f4361f3486db16fec19e6c0fb`: six specialized workflows passed; general CI failed in the blocking full dependency audit before unit tests/typecheck/lint/build. PR #312 exact head `8d49449460e7306daffe566b9b9afc77cc66bbed`: six specialized workflows passed; general CI failed for the same reason.
+- The failure is present on current `main`, not introduced by these PRs. `npm audit --omit=dev` reported zero vulnerabilities; the full dependency tree reported 9 findings (7 moderate, 1 high, 1 critical): `cross-spawn` critical, `ws` high, and nested `minimatch` moderate through `typescript-eslint` 8.72.2. See PR #157's fresh comment. Do not bypass the audit or merge broad major updates without compatibility verification.
+
+### Disaster recovery — latest evidence
+
+- Latest successful encrypted Production backup remains backup-runner run `45764308295`, created 2026-11-26. A read-only check of the latest 10 backup-runner workflows on 2026-12-05 found no newer successful Production backup. The owner-approved 24-hour RPO is currently breached by more than nine days.
+- The owner's 2026-11-29 Termux attempt passed local age decryption, archive integrity, `pg_restore --list` and schema-only export. `full.dump` was PostgreSQL 17.6 custom format with 1,799 TOC entries; installed `pg_restore` was 18.7. Independent local restore failed because `supabase_vault` extension/control files were missing. No complete restore, restored row-count/catalog parity or RTO was proven by this attempt.
+- The separate 2026-11-22 independent PostgreSQL 17 restore remains PASS for that snapshot only. Do not generalize it to the later 2026-11-26 backup. Hosted restore, control-plane recovery, Storage/Vault recovery and measured RTO remain OPEN. Production and QA were not modified.
+
+**Release decision remains NO-GO for real clinical/financial operation** until Production security/migration provenance, fresh encrypted backup and successful isolated restore, pharmacist/prescriber acceptance, clinical approval, printer/UAT and rollback/read-back gates are satisfied.
