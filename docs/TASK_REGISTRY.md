@@ -1,6 +1,6 @@
 # Roshan Health Hub — Task Registry
 
-**Last reconciled:** 2026-12-05 against `main` `e6871247accedb70516d7ff4b358f088bd45c4f6` (PR #313 docs-only), live PR/workflow inventory and backup-runner workflow history.
+**Last reconciled:** 2026-12-05 against `main` `f7272f9038df2bf4b82cd685fdd65ae583c714f2` (PR #314 docs-only), live PR/workflow inventory and backup-runner workflow history.
 
 ## P0 — Production security and recovery gates
 

@@ -1,7 +1,7 @@
 # Roshan Health Hub — Live Project State
 
 **Snapshot date:** 2026-12-05  
-**Main HEAD at this reconciliation:** `e6871247accedb70516d7ff4b358f088bd45c4f6` (PR #313, documentation-only). The last application/SQL/test mainline is `73d7dc417d6713dab1f7482d1279bbfb8e60ed0e`.  
+**Main HEAD at this reconciliation:** `f7272f9038df2bf4b82cd685fdd65ae583c714f2` (PR #314, documentation-only). The last application/SQL/test mainline is `73d7dc417d6713dab1f7482d1279bbfb8e60ed0e`.  
 **Production application commit:** `db319c84da6cb3df9a878cce8814f08bd987cda6`  
 **Last application/SQL/test mainline:** `73d7dc417d6713dab1f7482d1279bbfb8e60ed0e`. **Evidence:** live GitHub PR/workflow/branch-protection reads through 2026-12-05; read-only backup-runner workflow inventory; owner-provided Termux restore results; prior read-only Vercel and Supabase evidence..
 
@@ -108,7 +108,7 @@ The live Production Security Advisor reports five lint categories; they are not 
 
 ### Mainline and PR disposition
 
-- Current `main`: `e6871247accedb70516d7ff4b358f088bd45c4f6`; this is documentation-only after the last application/SQL/test baseline `73d7dc417d6713dab1f7482d1279bbfb8e60ed0e`. Production application remains `db319c84da6cb3df9a878cce8814f08bd987cda6`.
+- Current `main`: `f7272f9038df2bf4b82cd685fdd65ae583c714f2`; this is documentation-only after the last application/SQL/test baseline `73d7dc417d6713dab1f7482d1279bbfb8e60ed0e`. Production application remains `db319c84da6cb3df9a878cce8814f08bd987cda6`.
 - PR #263 merged as a historical independent review report for medicine catalogue Phase 60. Its verdict is CHANGES REQUIRED; PR #210 remains Draft and must not be merged until identity/pack/history gaps, exact-head PG17 tests, independent SQL/security review and pharmacist acceptance are complete.
 - PR #313 merged the refreshed DR runbook/session record. Public documentation no longer exposes private Google Drive URLs/file IDs or Vercel project/team identifiers.
 - PRs #254 and #256 were closed as superseded by refreshed PRs #312 and #311 respectively. PR #297 was closed as superseded by #313.
