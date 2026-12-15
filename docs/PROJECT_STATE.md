@@ -1,7 +1,7 @@
 # Roshan Health Hub — Live Project State
 
-**Snapshot date:** 2026-12-05  
-**Main HEAD at this reconciliation:** `f7272f9038df2bf4b82cd685fdd65ae583c714f2` (PR #314, documentation-only). The last application/SQL/test mainline is `73d7dc417d6713dab1f7482d1279bbfb8e60ed0e`.  
+**Snapshot date:** 2026-12-15  
+**Main HEAD at this reconciliation:** `a4ffbcf07edf3f4cbced2e73202981a2296e61c8` (PR #318, documentation-only correction). The last application/SQL/test mainline is `73d7dc417d6713dab1f7482d1279bbfb8e60ed0e`.  
 **Production application commit:** `db319c84da6cb3df9a878cce8814f08bd987cda6`  
 **Last application/SQL/test mainline:** `73d7dc417d6713dab1f7482d1279bbfb8e60ed0e`. **Evidence:** live GitHub PR/workflow/branch-protection reads through 2026-12-05; read-only backup-runner workflow inventory; owner-provided Termux restore results; prior read-only Vercel and Supabase evidence..
 
@@ -126,3 +126,22 @@ The live Production Security Advisor reports five lint categories; they are not 
 - The separate 2026-11-22 independent PostgreSQL 17 restore remains PASS for that snapshot only. Do not generalize it to the later 2026-11-26 backup. Hosted restore, control-plane recovery, Storage/Vault recovery and measured RTO remain OPEN. Production and QA were not modified.
 
 **Release decision remains NO-GO for real clinical/financial operation** until Production security/migration provenance, fresh encrypted backup and successful isolated restore, pharmacist/prescriber acceptance, clinical approval, printer/UAT and rollback/read-back gates are satisfied.
+
+
+## Live reconciliation — 2026-12-15
+
+### Production recovery and owner access
+- Production Supabase project `jewzonxplxhogqrnhosl` is `ACTIVE_HEALTHY` (PostgreSQL 17.6.1.155). It had been intentionally paused for the backup workflow; it has now been resumed. QA project `hopfohcnrtbiqjkgeukz` remains `INACTIVE` and was not resumed.
+- Live Production HTTP checks: `/` redirects to `/auth`; `/auth` renders the sign-in page; `/api/health` returns `alive`; `/api/ready` returns `ready` with `supabaseAuth=ok`. The readiness endpoint checks Supabase Auth only, not PostgREST/database query readiness or clinical workflow acceptance.
+- `public.setup_required()` returns `false`; the production app correctly routes to sign-in rather than first-run setup.
+- Owner confirmed the intended existing super-admin account is `admin@roshan.com` and has already signed in. The earlier `roshan@admin.com` string was a typo; no password reset or Auth mutation was needed.
+- Production still has six Auth identities and six active application user profiles. No patient/business data was changed during this recovery.
+
+### Current release blockers reconfirmed
+- Production migration ledger remains 129 entries, latest `20261102232941`; no Production migrations were applied.
+- Production private-helper EXECUTE ACL exposure and legacy public pharmacy dispense-wrapper grants remain open under Issue #218. Phase 55B correction is merged and QA-tested but not applied to Production.
+- Latest successful encrypted Production backup remains 2026-11-26 (run `45764308295`); owner-side independent restore/RTO and full DR evidence remain open under Issue #199. The 24-hour RPO is breached.
+- PR #311 and #312 refreshed CI candidates have their specialized database/security workflows passing, but general CI fails on the full dependency audit. PR #316 has the same general CI failure. PR #157 is a broad major dependency update candidate and must not be merged without compatibility/security reconciliation.
+- Main's docs-only audit/correction PRs #317 and #318 are merged. The detailed live recovery evidence and corrections are in `docs/PRODUCTION_RECOVERY_AUDIT_2026-12-15.md`.
+
+**Disposition:** Production infrastructure and owner administrator access are operational. Production remains **NO-GO for real clinical/financial operation** until security/migration provenance, fresh encrypted backup/independent restore, pharmacist/prescriber acceptance, clinical approval, printing/UAT, and rollback/read-back gates pass.
