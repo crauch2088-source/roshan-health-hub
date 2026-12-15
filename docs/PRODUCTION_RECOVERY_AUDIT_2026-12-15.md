@@ -10,7 +10,7 @@
 - The Production Supabase project is running and accepting database-tool connections. It had been intentionally paused for the backup workflow; this audit did not treat that planned pause as an unexplained outage.
 - The Production migration ledger contains 129 entries; latest version remains `20261102232941`. No migrations were applied.
 - `public.setup_required()` returns `false`; it is STABLE, SECURITY DEFINER, has an empty fixed `search_path`, and is executable by `anon` and `authenticated`. The first-run setup flow is therefore not the appropriate account-recovery path.
-- Production contains six Auth users and six application user profiles (all six profiles active). The specific administrator email alias previously supplied for password recovery is not present in Auth or the application profile table. An active super-admin profile is linked to an existing Auth identity, but account identifiers are intentionally omitted from this public report.
+- Production contains six Auth users and six application user profiles (all six profiles active). The owner subsequently clarified that the correct administrator identity is the existing `admin@roshan.com` account and confirmed successful sign-in. The earlier `roshan@admin.com` lookup was based on a mistyped alias; no password reset, account creation, or Auth mutation was necessary.
 - The previously documented Production private-helper EXECUTE ACL and pharmacy dispense-wrapper grants remain present on read-only inspection. Track remediation through Issues #218 and #199; do not bypass migration provenance or review.
 - QA Supabase is currently `INACTIVE`; it was left untouched.
 - Vercel reports the Production deployment record as `READY` and still points to the previously approved application commit. This deployment-state response is not a fresh browser/E2E acceptance or a database-readiness check.
@@ -29,9 +29,15 @@
 
 ## Next gates
 
-1. Confirm the correct administrator identity and mailbox before requesting a password-reset email. Do not recreate the first super-admin or use the first-run setup form.
+1. Administrator access is confirmed by the owner; no account-recovery action remains open.
 2. Complete independent review and the ordered migration/source reconciliation for the Production security findings tracked in #218.
 3. Complete a fresh encrypted backup plus owner-side decrypt/restore and measured RTO evidence before any Production schema or privilege change (Issue #199).
 4. Complete pharmacist/prescriber, clinical, staff, mobile RTL/LTR, and physical printing acceptance before declaring the clinic operationally ready.
 
-**Disposition:** Production infrastructure is running; administrator identity recovery is not complete; Production security and disaster-recovery gates remain open. No patient or business data was changed by this audit.
+## Owner correction and post-audit verification — 2026-12-15
+
+- Owner confirmed the intended administrator account is `admin@roshan.com` and has already signed in successfully. The previous `roshan@admin.com` value was an owner-side typo. Account recovery is closed; no Auth changes were needed.
+- Live read-only HTTP smoke checks confirmed `/` redirects to `/auth`, `/auth` renders the sign-in page, `/api/health` returns `alive`, and `/api/ready` returns `ready` with `supabaseAuth=ok`. The readiness endpoint is Auth-only and does not assert database-query or clinical workflow readiness.
+- The Production Supabase project remains `ACTIVE_HEALTHY`. QA remains `INACTIVE` and was not resumed.
+
+**Disposition:** Production infrastructure and owner administrator access are operational. Production security, disaster-recovery, clinical, and staff acceptance gates remain open. No patient or business data was changed by this audit.
